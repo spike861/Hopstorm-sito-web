@@ -26,15 +26,14 @@ import CheckoutPage from './components/shop/CheckoutPage';
 import { trackPageView } from './utils/analytics';
 
 export default function App() {
-  const isHomeDesktopInitial =
+  const isHomeInitial =
     typeof window !== 'undefined' &&
-    window.location.pathname === '/' &&
-    window.innerWidth > 768;
+    window.location.pathname === '/';
 
   const [step, setStep] = useState<number>(() =>
-    isHomeDesktopInitial ? 0 : 3
+    isHomeInitial ? 0 : 3
   );
-  const stepRef = useRef<number>(isHomeDesktopInitial ? 0 : 3);
+  const stepRef = useRef<number>(isHomeInitial ? 0 : 3);
   const lastStepAt = useRef(0);
   const reduced = typeof window !== 'undefined' ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
@@ -60,8 +59,11 @@ export default function App() {
     let rearmTimer: ReturnType<typeof setTimeout> | null = null;
     const opts = { passive: true } as AddEventListenerOptions;
 
+    let touchStartX = 0;
+    let touchStartY = 0;
+
     const arm = () => {
-      if (window.location.pathname !== '/' || window.innerWidth <= 768) {
+      if (window.location.pathname !== '/') {
         stepRef.current = 3;
         setStep(3);
         return;
@@ -73,6 +75,7 @@ export default function App() {
       document.body.style.overflow = "hidden";
       document.body.style.overscrollBehavior = "none";
       window.addEventListener("wheel", onWheel, opts);
+      window.addEventListener("touchstart", onTouchStart, opts);
       window.addEventListener("touchmove", onTouch, opts);
       window.addEventListener("scroll", onScroll, opts);
       window.addEventListener("keydown", onKey);
@@ -80,6 +83,7 @@ export default function App() {
 
     const disarm = () => {
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
@@ -99,6 +103,16 @@ export default function App() {
       if (now - lastStepAt.current < COOLDOWN) return;
       if (stepRef.current >= 3) return;
       lastStepAt.current = now;
+
+      const isMobileViewport = window.innerWidth <= 768;
+      if (isMobileViewport) {
+        stepRef.current = 3;
+        setStep(3);
+        revealTime = Date.now();
+        setTimeout(unlock, 700);
+        return;
+      }
+
       stepRef.current += 1;
       setStep(stepRef.current);
       if (stepRef.current === 3) {
@@ -112,9 +126,20 @@ export default function App() {
       if (Math.abs(e.deltaY) < 2) return;
       advance();
     };
-    const onTouch = () => { 
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    };
+    const onTouch = (e: TouchEvent) => { 
       if (stepRef.current >= 3) return;
-      advance(); 
+      if (e.touches.length === 0) return;
+      const dx = Math.abs(e.touches[0].clientX - touchStartX);
+      const dy = Math.abs(e.touches[0].clientY - touchStartY);
+      if (dy > dx && dy > 10) {
+        advance();
+      }
     };
     const onScroll = () => {
       if (stepRef.current >= 3) return;
@@ -134,7 +159,7 @@ export default function App() {
     };
 
     const monitorRearm = () => {
-      if (window.location.pathname !== '/') return;
+      if (window.location.pathname !== '/' || window.innerWidth <= 768) return;
       if (stepRef.current < 3) return;
       if (Date.now() - revealTime < 900) return;
 

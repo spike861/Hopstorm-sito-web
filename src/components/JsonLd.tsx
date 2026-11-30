@@ -12,7 +12,7 @@ export default function JsonLd() {
         "@type": "Brewery",
         "@id": "https://www.hopstorm.it/#brewery",
         "name": "Hop Storm",
-        "description": "Birrificio artigianale indipendente a Roma. Produciamo Fresh Wave (Helles Lager), Red Moon (Red Ale) ed Enjoy (IPA): birre non filtrate né pastorizzate, per locali e privati.",
+        "description": "Birrificio artigianale indipendente a Roma. Produciamo Fresh Wave (Helles), Red Moon (Red Ale) ed Enjoy (IPA): birre non filtrate né pastorizzate, per locali e privati.",
         "url": "https://www.hopstorm.it/",
         "image": "https://res.cloudinary.com/dcbomk6i8/image/upload/c_fill,w_1200,h_630,f_auto,q_auto:good/hf_0073_sxijow.jpg",
         "address": {
@@ -180,7 +180,7 @@ export default function JsonLd() {
             "name": "Quali birre produce Hop Storm?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": `Hop Storm produce attualmente tre birre artigianali: Fresh Wave (Helles Lager, ${formatAbv(beers[0].abv)}), Red Moon (Red Ale, ${formatAbv(beers[1].abv)}) ed Enjoy (IPA, ${formatAbv(beers[2].abv)}). Tutte disponibili in bottiglie da 33 cl e fusti da 20 e 24 litri.`
+              "text": `Hop Storm produce attualmente tre birre artigianali: Fresh Wave (Helles, ${formatAbv(beers[0].abv)}), Red Moon (Red Ale, ${formatAbv(beers[1].abv)}) ed Enjoy (IPA, ${formatAbv(beers[2].abv)}). Tutte disponibili in bottiglie da 33 cl e fusti da 20 e 24 litri.`
             }
           },
           {

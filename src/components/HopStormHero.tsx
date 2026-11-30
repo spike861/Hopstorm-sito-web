@@ -19,17 +19,16 @@ export default function HopStormHero() {
   useEffect(() => {
     const hero = containerRef.current;
     if (!hero) return;
-    const canvas = hero.querySelector('canvas');
     
     if (step < 3) {
       hero.style.touchAction = "none";
     } else {
       const timer = setTimeout(() => {
         hero.style.touchAction = "auto";
-      }, 900);
+      }, isMobile ? 650 : 900);
       return () => clearTimeout(timer);
     }
-  }, [step]);
+  }, [step, isMobile]);
 
   useEffect(() => {
     /* ============================ CONFIG ============================ */
@@ -411,7 +410,7 @@ export default function HopStormHero() {
           <h1 
             className="flex flex-col items-center text-center text-[clamp(2.1rem,9vw,3.25rem)] md:text-9xl leading-[0.95] md:leading-[1] tracking-[-0.02em] md:tracking-tighter font-bold text-white mb-4 md:mb-6 drop-shadow-2xl"
             style={{
-              ...introStyle(isMobile ? false : step < 1, 28, 0, 8, reduced),
+              ...introStyle(step < 1, 28, 0, 8, reduced),
               textShadow: "0 2px 20px rgba(0,0,0,0.8)",
             }}
           >
@@ -421,7 +420,7 @@ export default function HopStormHero() {
           </h1>
           <p 
             className="text-sm sm:text-base md:text-xl lg:text-2xl text-white/95 max-w-3xl mb-6 md:mb-10 leading-relaxed font-normal bg-black/60 backdrop-blur-md border border-white/15 rounded-2xl px-5 py-3.5 md:px-8 md:py-5 shadow-2xl mx-auto"
-            style={introStyle(isMobile ? false : step < 2, 20, 0, 0, reduced)}
+            style={introStyle(step < 2, 20, isMobile ? 120 : 0, 0, reduced)}
           >
             Hop Storm è un birrificio artigianale indipendente a Roma: produciamo <strong className="font-semibold text-[#FFC857]">Fresh Wave</strong>, <strong className="font-semibold text-[#FF5252]">Red Moon</strong> e <strong className="font-semibold text-[#FFA726]">Enjoy</strong>, birre di carattere servite senza compromessi a privati e locali.
           </p>
@@ -431,14 +430,14 @@ export default function HopStormHero() {
               href="/shop" 
               onClick={() => trackEvent('click_order', { posizione: 'hero' })}
               className="bg-[#D4A24E] text-black hover:bg-white transition-colors px-8 py-3.5 md:py-4 rounded-full font-bold text-xs md:text-sm uppercase tracking-wider shadow-lg w-full sm:w-auto text-center"
-              style={introStyle(isMobile ? false : step < 3, 16, 0, 0, reduced)}
+              style={introStyle(step < 3, 16, isMobile ? 220 : 0, 0, reduced)}
             >
               Ordina Online
             </a>
             <a 
               href="#per-i-locali" 
               className="bg-black/60 border border-white/20 text-white hover:bg-white/10 transition-colors px-8 py-3.5 md:py-4 rounded-full font-bold text-xs md:text-sm uppercase tracking-wider backdrop-blur-md w-full sm:w-auto text-center"
-              style={introStyle(isMobile ? false : step < 3, 16, 80, 0, reduced)}
+              style={introStyle(step < 3, 16, isMobile ? 300 : 80, 0, reduced)}
             >
               Diventa Partner
             </a>

@@ -19,7 +19,7 @@ export default function ForLocals() {
       return `${acc}, ${curr}`;
     }, '');
   return (
-    <section id="per-i-locali" className="bg-black pt-24 md:pt-32 pb-16 md:pb-20 px-6 flex flex-col overflow-hidden border-t border-white/5">
+    <section id="per-i-locali" className="bg-black pt-24 md:pt-32 pb-16 md:pb-20 px-4 sm:px-6 flex flex-col overflow-hidden border-t border-white/5">
       <div className="max-w-7xl mx-auto w-full">
         <div className="max-w-3xl mb-24">
           <motion.h2 
@@ -150,21 +150,30 @@ export default function ForLocals() {
           </motion.div>
         </div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="bg-[#0A0A0A] border border-white/5 rounded-3xl p-12 md:p-20 text-center"
+          className="bg-[#0D0D0D] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 relative overflow-hidden max-w-4xl mx-auto"
         >
-          <h3 className="text-4xl font-bold text-white mb-6">Diventa partner</h3>
-          <p className="text-white/70 text-lg max-w-2xl mx-auto mb-12">
-            Contattaci per ricevere il listino dedicato ai locali e scoprire le nostre condizioni riservate al settore Horeca. Nessun impegno, nessun minimo d'ordine per iniziare.
-          </p>
-                    <div className="bg-[#0A0A0A] border border-white/5 rounded-3xl p-8 md:p-12 text-left w-full max-w-4xl mx-auto">
-            <h3 className="text-3xl font-bold text-white mb-6">Inviaci i tuoi dati</h3>
-            <p className="text-white/60 mb-8">Compila il modulo sottostante per essere ricontattato e ricevere il nostro listino dedicato al settore Horeca. Nessun impegno, nessun minimo d'ordine.</p>
-            
-            <form id="b2b-form" className="space-y-6" onSubmit={async (e) => {
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#D4A24E] to-[#C0392B]" aria-hidden="true" />
+
+          <div className="border-b border-white/10 pb-6 sm:pb-8 mb-6 sm:mb-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4A24E] mb-2">
+              Collaborazioni Horeca
+            </p>
+            <h3 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-3 text-balance">
+              Diventa partner Hop Storm
+            </h3>
+            <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Compila il modulo per ricevere il listino dedicato ai locali e scoprire le condizioni riservate al settore Horeca. Nessun impegno, nessun minimo d&apos;ordine per iniziare.
+            </p>
+          </div>
+
+          <form
+            id="b2b-form"
+            className="space-y-5 sm:space-y-6"
+            onSubmit={async (e) => {
               e.preventDefault();
               if (isSubmitting) return;
               const form = e.currentTarget;
@@ -203,92 +212,158 @@ export default function ForLocals() {
               } finally {
                 setIsSubmitting(false);
               }
-            }}>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="b2b-locale" className="block text-sm font-medium text-white/60 mb-2">Nome Locale / Azienda</label>
-                  <input type="text" id="b2b-locale" name="Nome Locale" required className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors" placeholder="Es. Il Mastro Birraio" />
-                </div>
-                <div>
-                  <label htmlFor="b2b-referente" className="block text-sm font-medium text-white/60 mb-2">Referente</label>
-                  <input type="text" id="b2b-referente" name="Referente" required className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors" placeholder="Nome e Cognome" />
-                </div>
-                <div>
-                  <label htmlFor="b2b-zona" className="block text-sm font-medium text-white/60 mb-2">Zona / Città</label>
-                  <input type="text" id="b2b-zona" name="Zona" required className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors" placeholder="Es. Roma Nord, Fiumicino..." />
-                </div>
-                <div>
-                  <label htmlFor="b2b-email" className="block text-sm font-medium text-white/60 mb-2">Email</label>
-                  <input type="email" id="b2b-email" name="Email" required className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors" placeholder="email@esempio.it" />
-                </div>
-                <div className="md:col-span-2">
-                  <label htmlFor="b2b-telefono" className="block text-sm font-medium text-white/60 mb-2">Telefono</label>
-                  <input type="tel" id="b2b-telefono" name="Telefono" required className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors" placeholder="+39 ..." />
-                </div>
+            }}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <div>
+                <label htmlFor="b2b-locale" className="block text-sm font-medium text-white/75 mb-1.5">
+                  Nome Locale / Azienda <span className="text-[#D4A24E]">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="b2b-locale"
+                  name="Nome Locale"
+                  required
+                  className="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder:text-white/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors"
+                  placeholder="Es. Il Mastro Birraio"
+                />
               </div>
+              <div>
+                <label htmlFor="b2b-referente" className="block text-sm font-medium text-white/75 mb-1.5">
+                  Referente <span className="text-[#D4A24E]">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="b2b-referente"
+                  name="Referente"
+                  required
+                  className="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder:text-white/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors"
+                  placeholder="Nome e Cognome"
+                />
+              </div>
+              <div>
+                <label htmlFor="b2b-email" className="block text-sm font-medium text-white/75 mb-1.5">
+                  Email <span className="text-[#D4A24E]">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="b2b-email"
+                  name="Email"
+                  required
+                  className="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder:text-white/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors"
+                  placeholder="email@esempio.it"
+                />
+              </div>
+              <div>
+                <label htmlFor="b2b-telefono" className="block text-sm font-medium text-white/75 mb-1.5">
+                  Telefono <span className="text-[#D4A24E]">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="b2b-telefono"
+                  name="Telefono"
+                  required
+                  className="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder:text-white/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors"
+                  placeholder="+39 ..."
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="b2b-zona" className="block text-sm font-medium text-white/75 mb-1.5">
+                  Zona / Città <span className="text-[#D4A24E]">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="b2b-zona"
+                  name="Zona"
+                  required
+                  className="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder:text-white/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors"
+                  placeholder="Es. Roma Nord, Fiumicino, Ladispoli..."
+                />
+              </div>
+            </div>
 
-              <div className="mt-6">
-                <label className="block text-sm font-medium text-white/60 mb-4">Birre di interesse (Multi-selezione)</label>
-                <div className="flex flex-wrap gap-4">
-                  {beers.map(b => {
-                    const id = b.slug === 'fresh-wave' ? 'beer-fresh' : b.slug === 'red-moon' ? 'beer-red' : 'beer-enjoy';
-                    return (
-                      <label key={b.slug} className="flex items-center gap-2 cursor-pointer group">
-                        <input type="checkbox" id={id} className="w-5 h-5 accent-[#D4A24E] bg-black border-white/20 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]" />
-                        <span className="text-white group-hover:text-[#D4A24E] transition-colors">{b.name} ({b.style})</span>
-                      </label>
-                    );
-                  })}
+            <div>
+              <span className="block text-sm font-medium text-white/75 mb-3">
+                Birre di interesse <span className="text-white/45 font-normal">(facoltativo)</span>
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {beers.map(b => {
+                  const id = b.slug === 'fresh-wave' ? 'beer-fresh' : b.slug === 'red-moon' ? 'beer-red' : 'beer-enjoy';
+                  return (
+                    <label
+                      key={b.slug}
+                      htmlFor={id}
+                      className="flex items-center gap-3 min-h-[48px] px-4 py-3 rounded-xl bg-black/50 border border-white/15 hover:border-[#D4A24E]/60 has-[:checked]:border-[#D4A24E] has-[:checked]:bg-[#D4A24E]/10 cursor-pointer transition-colors group"
+                    >
+                      <input
+                        type="checkbox"
+                        id={id}
+                        className="w-5 h-5 shrink-0 accent-[#D4A24E] bg-black border-white/25 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
+                      />
+                      <span className="text-sm text-white group-hover:text-[#D4A24E] transition-colors">
+                        <span className="font-semibold">{b.name}</span>{' '}
+                        <span className="text-white/55">({b.style})</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="b2b-note" className="block text-sm font-medium text-white/75 mb-1.5">
+                Note <span className="text-white/45 font-normal">(facoltativo)</span>
+              </label>
+              <textarea
+                id="b2b-note"
+                name="Note"
+                rows={3}
+                className="w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-base text-white placeholder:text-white/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors resize-none"
+                placeholder="Richieste particolari, orari di contatto..."
+              />
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 pt-2">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                aria-label="Invia la richiesta di fornitura per il tuo locale"
+                className="bg-[#D4A24E] text-black hover:bg-white transition-colors px-6 py-3.5 min-h-[48px] rounded-xl font-bold text-sm uppercase tracking-wider inline-flex items-center justify-center gap-2 w-full sm:flex-1 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
+              >
+                <span>{isSubmitting ? "Invio in corso..." : "Invia Richiesta"}</span>
+                {!isSubmitting && <ArrowRight size={17} aria-hidden="true" />}
+              </button>
+              <span className="text-white/50 text-sm text-center shrink-0">oppure</span>
+              <a
+                href="https://wa.me/393491973069?text=Ciao%2C%20gestisco%20un%20locale%20e%20vorrei%20ricevere%20il%20vostro%20listino%20Horeca%20per%20fusti%20e%20bottiglie."
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent('click_whatsapp', { sezione: 'locali' })}
+                aria-label="Contatta Hop Storm su WhatsApp per richiedere il listino Horeca per locali"
+                className="border border-white/20 text-white hover:bg-white/10 transition-colors px-6 py-3.5 min-h-[48px] rounded-xl font-bold text-sm inline-flex items-center justify-center gap-2 w-full sm:w-auto whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Contattaci su WhatsApp
+              </a>
+            </div>
+
+            <div className="form-message w-full" role="status" aria-live="polite">
+              {submitStatus === 'success' && (
+                <div className="p-4 bg-green-900/50 border border-green-500/50 rounded-xl text-green-200 mt-2">
+                  Richiesta inviata con successo! Ti contatteremo al più presto.
                 </div>
-              </div>
-              
-              <div className="mt-6">
-                <label htmlFor="b2b-note" className="block text-sm font-medium text-white/60 mb-2">Note (Opzionale)</label>
-                <textarea id="b2b-note" name="Note" rows="3" className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E] transition-colors resize-none" placeholder="Richieste particolari, orari di contatto..."></textarea>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-4 items-center pt-4">
-                <button 
-                  type="submit" 
-                  disabled={isSubmitting}
-                  aria-label="Invia la richiesta di fornitura per il tuo locale"
-                  className="bg-[#D4A24E] text-black hover:bg-white transition-colors px-8 py-4 rounded-full font-bold flex-1 w-full sm:w-auto text-center disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
-                >
-                  {isSubmitting ? "Invio in corso..." : "Invia Richiesta"}
-                </button>
-                <span className="text-white/60">oppure</span>
-                <a 
-                  href="https://wa.me/393491973069?text=Ciao%2C%20gestisco%20un%20locale%20e%20vorrei%20ricevere%20il%20vostro%20listino%20Horeca%20per%20fusti%20e%20bottiglie." 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  onClick={() => trackEvent('click_whatsapp', { sezione: 'locali' })}
-                  aria-label="Contatta Hop Storm su WhatsApp per richiedere il listino Horeca per locali"
-                  className="border border-white/20 text-white hover:bg-white/10 transition-colors px-6 py-4 rounded-full font-bold flex items-center justify-center gap-2 w-full sm:w-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  Contattaci su WhatsApp
-                </a>
-              </div>
-              
-              <div className="form-message w-full" role="status">
-                {submitStatus === 'success' && (
-                  <div className="p-4 bg-green-900/50 border border-green-500/50 rounded-xl text-green-200 mt-4">
-                    Richiesta inviata con successo! Ti contatteremo al più presto.
-                  </div>
-                )}
-                {submitStatus === 'error' && (
-                  <div className="p-4 bg-red-900/50 border border-red-500/50 rounded-xl text-red-200 mt-4">
-                    Errore durante l&apos;invio. Riprova o contattaci su WhatsApp.
-                  </div>
-                )}
-                {submitStatus === 'network_error' && (
-                  <div className="p-4 bg-red-900/50 border border-red-500/50 rounded-xl text-red-200 mt-4">
-                    Errore di rete. Riprova più tardi.
-                  </div>
-                )}
-              </div>
-            </form>
-          </div>
-
+              )}
+              {submitStatus === 'error' && (
+                <div className="p-4 bg-red-900/50 border border-red-500/50 rounded-xl text-red-200 mt-2">
+                  Errore durante l&apos;invio. Riprova o contattaci su WhatsApp.
+                </div>
+              )}
+              {submitStatus === 'network_error' && (
+                <div className="p-4 bg-red-900/50 border border-red-500/50 rounded-xl text-red-200 mt-2">
+                  Errore di rete. Riprova più tardi.
+                </div>
+              )}
+            </div>
+          </form>
         </motion.div>
       </div>
     </section>

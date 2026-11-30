@@ -37,7 +37,7 @@ export const beers: Beer[] = [
   {
     slug: 'fresh-wave',
     name: 'Fresh Wave',
-    style: 'Helles Lager',
+    style: 'Helles',
     abv: 4.5,
     ibu: '18-22',
     servingTemp: '5-8°C',
