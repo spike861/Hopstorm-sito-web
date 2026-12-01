@@ -13,6 +13,14 @@ export function formatEuro(amount: number): string {
   return `€ ${safe.toFixed(2).replace('.', ',')}`;
 }
 
+export function formatEuroShort(amount: number): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  if (Math.abs(safe - Math.round(safe)) < 0.005) {
+    return `${Math.round(safe)} €`;
+  }
+  return `${safe.toFixed(2).replace('.', ',')} €`;
+}
+
 export function isSafeImageUrl(url: string | undefined | null): boolean {
   if (!url) return false;
   const trimmed = url.trim();
@@ -139,6 +147,20 @@ export function parseProductDescription(
   if (!raw) return [];
   let normalized = String(raw).replace(/\r\n/g, '\n').trim();
   if (!normalized) return [];
+
+  // Correzione copia: Red Moon è a bassa fermentazione
+  normalized = normalized.replace(
+    /Birra rossa ad alta fermentazione/gi,
+    'Birra rossa a bassa fermentazione'
+  );
+  normalized = normalized.replace(
+    /Tre stili\.\s+Dodici bottiglie/gi,
+    'Tre birre, ventiquattro bottiglie'
+  );
+  normalized = normalized.replace(
+    /Tre birre[.,]\s+dodici bottiglie/gi,
+    'Tre birre, ventiquattro bottiglie'
+  );
 
   // Separa in una sezione evidenziata l'avviso di consumo/spillatura fustini
   normalized = normalized.replace(
@@ -281,8 +303,16 @@ function normalizeProduct(raw: Partial<ShopProduct>): ShopProduct {
     foto1: String(raw.foto1 || '').trim(),
     foto2: String(raw.foto2 || '').trim(),
     foto3: String(raw.foto3 || '').trim(),
-    descrizione_breve: String(raw.descrizione_breve || '').trim(),
-    descrizione: String(raw.descrizione || '').trim(),
+    descrizione_breve: String(raw.descrizione_breve || '')
+      .replace(/Birra rossa ad alta fermentazione/gi, 'Birra rossa a bassa fermentazione')
+      .replace(/Tre stili\.\s+Dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
+      .replace(/Tre birre[.,]\s+dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
+      .trim(),
+    descrizione: String(raw.descrizione || '')
+      .replace(/Birra rossa ad alta fermentazione/gi, 'Birra rossa a bassa fermentazione')
+      .replace(/Tre stili\.\s+Dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
+      .replace(/Tre birre[.,]\s+dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
+      .trim(),
     allergeni: String(raw.allergeni || '').trim(),
     disponibile: Boolean(raw.disponibile),
     in_evidenza: Boolean(raw.in_evidenza),
@@ -310,7 +340,22 @@ function getValidatedBaseUrl(): string {
   return baseUrl;
 }
 
-export async function fetchShopProducts(signal?: AbortSignal): Promise<ShopProductsResponse> {
+async function fetchCatalogPayload(signal?: AbortSignal): Promise<ShopProductsResponse> {
+  try {
+    const proxyRes = await fetch('/api/products', {
+      method: 'GET',
+      signal,
+    });
+    if (proxyRes.ok) {
+      const proxyData = (await proxyRes.json()) as ShopProductsResponse;
+      if (proxyData && proxyData.ok) {
+        return proxyData;
+      }
+    }
+  } catch (err) {
+    if (signal?.aborted) throw err;
+  }
+
   const baseUrl = getValidatedBaseUrl();
   const separator = baseUrl.includes('?') ? '&' : '?';
   const url = `${baseUrl}${separator}action=products`;
@@ -324,12 +369,15 @@ export async function fetchShopProducts(signal?: AbortSignal): Promise<ShopProdu
     throw new Error('Impossibile caricare i prodotti dello shop. Riprova tra poco.');
   }
 
-  let data: ShopProductsResponse;
   try {
-    data = (await response.json()) as ShopProductsResponse;
+    return (await response.json()) as ShopProductsResponse;
   } catch {
     throw new Error('Risposta non valida dal server dello shop. Riprova tra poco.');
   }
+}
+
+export async function fetchShopProducts(signal?: AbortSignal): Promise<ShopProductsResponse> {
+  const data = await fetchCatalogPayload(signal);
 
   if (!data || !data.ok) {
     throw new Error(

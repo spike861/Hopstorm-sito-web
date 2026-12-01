@@ -1,7 +1,11 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import Stripe from 'stripe';
+import contactHandler from './api/contact';
+import productsHandler from './api/products';
+import partnerHandler from './api/partner';
 
 const app = express();
 const PORT = 3000;
@@ -85,6 +89,23 @@ function isSameOriginPost(req: express.Request): boolean {
   }
 }
 
+app.get('/api/products', async (req, res) => {
+  await productsHandler(req, res);
+});
+
+app.get('/api/partner', async (req, res) => {
+  await partnerHandler(req, res);
+});
+
+app.post(
+  '/api/contact',
+  express.json({ limit: '32kb' }),
+  express.urlencoded({ extended: false, limit: '32kb' }),
+  async (req, res) => {
+    await contactHandler(req, res);
+  }
+);
+
 app.post('/api/create-checkout-session', express.json({ limit: '16kb' }), async (req, res) => {
   if (!isSameOriginPost(req)) {
     return res.status(403).json({
@@ -154,17 +175,46 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    
-    // Serve prerendered HTML for legal pages
-    app.get('/privacy', (_req, res) => res.sendFile(path.join(distPath, 'privacy/index.html')));
-    app.get('/cookie', (_req, res) => res.sendFile(path.join(distPath, 'cookie/index.html')));
-    app.get('/termini', (_req, res) => res.sendFile(path.join(distPath, 'termini/index.html')));
-    app.get('/vendita', (_req, res) => res.sendFile(path.join(distPath, 'vendita/index.html')));
-    
-    // Fallback to main index for other routes (e.g. 404 handled by client)
+    app.use(express.static(distPath, { redirect: false }));
+
+    const staticHtmlRoutes: Record<string, string> = {
+      '/': 'index.html',
+      '/shop': 'shop/index.html',
+      '/carrello': 'carrello/index.html',
+      '/checkout': 'checkout/index.html',
+      '/ordine-confermato': 'ordine-confermato/index.html',
+      '/privacy': 'privacy/index.html',
+      '/cookie': 'cookie/index.html',
+      '/termini': 'termini/index.html',
+      '/vendita': 'vendita/index.html',
+    };
+
     app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      const normalized = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+
+      const mapped = staticHtmlRoutes[normalized];
+      if (mapped) {
+        const filePath = path.join(distPath, mapped);
+        if (fs.existsSync(filePath)) {
+          return res.sendFile(filePath);
+        }
+      }
+
+      if (normalized.startsWith('/shop/')) {
+        const rawId = normalized.slice('/shop/'.length);
+        if (/^[A-Za-z0-9_-]{1,80}$/.test(rawId)) {
+          const productFile = path.join(distPath, 'shop', rawId, 'index.html');
+          if (fs.existsSync(productFile)) {
+            return res.sendFile(productFile);
+          }
+        }
+      }
+
+      const notFoundFile = path.join(distPath, '404.html');
+      if (fs.existsSync(notFoundFile)) {
+        return res.status(404).sendFile(notFoundFile);
+      }
+      return res.status(404).sendFile(path.join(distPath, 'index.html'));
     });
   }
 

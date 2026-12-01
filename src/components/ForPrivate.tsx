@@ -33,7 +33,7 @@ export default function ForPrivate() {
             transition={{ delay: 0.2 }}
             className="text-white/70 text-xl leading-relaxed"
           >
-            Non serve andare al pub per bere una birra artigianale come si deve. Fresh Wave, Red Moon e Enjoy le puoi avere nel tuo frigo, pronte per una serata con gli amici, una grigliata nel weekend o semplicemente per quel momento a fine giornata in cui ti meriti qualcosa di buono.
+            Non serve andare al pub per bere una birra artigianale come si deve. Fresh Wave, Red Moon ed Enjoy le puoi avere nel tuo frigo, pronte per una serata con gli amici, una grigliata nel weekend o semplicemente per quel momento a fine giornata in cui ti meriti qualcosa di buono.
           </motion.p>
         </div>
 
@@ -44,23 +44,23 @@ export default function ForPrivate() {
             viewport={{ once: true }}
           >
             <div className="flex items-center gap-4 mb-6">
-              <div className="text-[#E53935]">
-                <ShoppingBag size={32} />
+              <div className="text-[#E53935]" aria-hidden="true">
+                <ShoppingBag size={32} aria-hidden="true" />
               </div>
               <h3 className="text-3xl font-bold text-white">Come acquistare</h3>
             </div>
-            <p className="text-white/70 mb-12 leading-relaxed">
+            <p className="text-white/75 mb-12 leading-relaxed">
               Puoi ordinare le nostre birre online e riceverle direttamente a casa, oppure trovarle nei locali della nostra rete partner. In entrambi i casi la birra è la stessa: fresca, artigianale, senza compromessi.
             </p>
 
             <div className="bg-[#0A0A0A] border border-white/5 rounded-2xl p-8">
               <div className="flex items-center gap-3 mb-4">
-                <div className="text-[#D4A24E]">
-                  <Package size={24} />
+                <div className="text-[#D4A24E]" aria-hidden="true">
+                  <Package size={24} aria-hidden="true" />
                 </div>
                 <h4 className="text-xl font-bold text-white">Formati</h4>
               </div>
-              <p className="text-white/60 leading-relaxed">
+              <p className="text-white/75 leading-relaxed">
                 Bottiglie da 33 cl, singole o in confezioni da 6 e 12. Puoi prendere solo Fresh Wave, solo Red Moon, solo Enjoy, oppure mescolare le tre e scoprire la tua preferita.
               </p>
             </div>
@@ -72,11 +72,11 @@ export default function ForPrivate() {
             viewport={{ once: true }}
             className="bg-[#1A0A0A] border border-[#E53935]/20 rounded-3xl p-8 md:p-12"
           >
-            <h3 className="text-3xl font-bold text-[#E53935] mb-8">Non sai quale scegliere?</h3>
+            <h3 className="text-3xl font-bold text-[#FF6B5E] mb-8">Non sai quale scegliere?</h3>
             
             {beers.map((beer) => (
               <div key={beer.slug} className="mb-8">
-                <h4 className="text-xl font-bold mb-3" style={{ color: beer.slug === 'red-moon' ? '#E53935' : beer.color }}>
+                <h4 className="text-xl font-bold mb-3" style={{ color: beer.textColor || beer.color }}>
                   {beer.name}
                 </h4>
                 <p className="text-white/70 leading-relaxed mb-3">
@@ -103,14 +103,14 @@ export default function ForPrivate() {
             onClick={() => {
               trackEvent('click_order', { posizione: 'privati' });
             }}
-            aria-label="Ordina le birre Hop Storm nello shop online"
+            aria-label="Ordina Online le birre Hop Storm nello shop"
             className="bg-gradient-to-r from-[#E53935] to-[#B71C1C] text-white hover:opacity-90 transition-opacity px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
             Ordina Online <ArrowRight size={20} aria-hidden="true" />
           </a>
           <a 
             href="#contatti" 
-            aria-label="Contatta Hop Storm per qualsiasi informazione o domanda"
+            aria-label="Hai domande? Scrivici dal modulo di contatto"
             className="border border-white/20 text-white hover:bg-white/5 transition-colors px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
             <Mail size={20} aria-hidden="true" /> Hai domande? Scrivici

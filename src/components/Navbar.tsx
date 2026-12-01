@@ -1,79 +1,130 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, ShoppingBag } from 'lucide-react';
-import { useIntro } from '../introContext';
-import { introStyle } from '../introStyle';
 import { trackEvent } from '../utils/analytics';
 import { useShop } from '../context/ShopContext';
+import HopStormLogo from './HopStormLogo';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { step, reduced } = useIntro();
   const { totalCount, openCart } = useShop();
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const timer = setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 50);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsOpen(false);
+        return;
+      }
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      menuBtnRef.current?.focus();
+    };
+  }, [isOpen]);
+
+  const cartLabel = totalCount > 0
+    ? `Carrello, ${totalCount > 99 ? '99+' : totalCount} ${totalCount === 1 ? 'articolo' : 'articoli'}`
+    : 'Carrello';
 
   return (
     <>
       <header 
-        className={`fixed top-0 z-40 w-full transition-all duration-300 ${step < 3 ? 'bg-transparent py-6' : (scrolled ? 'bg-black/80 backdrop-blur-md py-4' : 'bg-black/40 backdrop-blur-sm py-6')}`}
+        className={`fixed top-0 z-40 w-full transition-all duration-300 ${scrolled ? 'bg-black/85 backdrop-blur-md py-2 border-b border-white/10' : 'bg-black/55 backdrop-blur-sm py-2.5'}`}
       >
-        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-          <a href="/" className="flex items-center">
-            <img loading="lazy" decoding="async" src="https://res.cloudinary.com/dcbomk6i8/image/upload/v1775557006/foto/hopstorm_logo_bianco_trasparente_l3ftm9.png" alt="Hop Storm — birrificio artigianale a Roma" className="h-16 md:h-20 w-auto" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center">
+          <a href="/" aria-label="Hop Storm — Torna alla home" className="min-h-[44px] flex items-center text-white">
+            <HopStormLogo className="h-[62px] lg:h-[78px] w-auto" decorative priority />
           </a>
           
-          {/* Desktop */}
-          <div className="hidden md:flex items-center gap-5 lg:gap-8" style={introStyle(step < 3, -16, 0, 0, reduced)}>
+          {/* Desktop (lg+ so 768px tablet cleanly uses mobile drawer without clipping cart icon) */}
+          <nav aria-label="Navigazione principale" className="hidden lg:flex items-center gap-6 xl:gap-8">
             {['LE NOSTRE BIRRE', 'CHI SIAMO', 'PER I LOCALI', 'PER I PRIVATI', 'CONTATTI'].map((item) => (
-              <a key={item} href={`#${item.toLowerCase().replace(/ /g, '-')}`} className="text-white/60 hover:text-white transition-colors text-xs lg:text-sm uppercase tracking-wider font-medium whitespace-nowrap">
+              <a
+                key={item}
+                href={`#${item.toLowerCase().replace(/ /g, '-')}`}
+                className="min-h-[44px] inline-flex items-center text-white/80 hover:text-white transition-colors text-sm uppercase tracking-wider font-medium whitespace-nowrap"
+              >
                 {item}
               </a>
             ))}
             <a
               href="/shop"
               onClick={() => trackEvent('click_order', { posizione: 'navbar_desktop' })}
-              className="text-[#D4A24E] hover:text-white transition-colors text-xs lg:text-sm uppercase tracking-wider font-semibold whitespace-nowrap"
+              className="min-h-[44px] inline-flex items-center text-[#D4A24E] hover:text-white transition-colors text-sm uppercase tracking-wider font-semibold whitespace-nowrap"
             >
               SHOP
             </a>
             <button
               type="button"
               onClick={openCart}
-              aria-label={`Apri carrello (${totalCount} articoli)`}
-              className="relative text-white/80 hover:text-[#D4A24E] transition-colors p-2 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+              aria-label={cartLabel}
+              className="relative text-white/85 hover:text-[#D4A24E] transition-colors p-2 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
             >
               <ShoppingBag size={20} aria-hidden="true" />
               {totalCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4A24E] text-black text-[11px] font-bold tabular-nums flex items-center justify-center leading-none">
+                <span aria-hidden="true" className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4A24E] text-black text-[11px] font-bold tabular-nums flex items-center justify-center leading-none">
                   {totalCount > 99 ? '99+' : totalCount}
                 </span>
               )}
             </button>
-          </div>
+          </nav>
 
-          {/* Mobile Actions */}
-          <div className="md:hidden flex items-center gap-1" style={introStyle(step < 3, -16, 0, 0, reduced)}>
+          {/* Mobile & Tablet Actions */}
+          <div className="lg:hidden flex items-center gap-1">
             <button
               type="button"
               onClick={openCart}
-              aria-label={`Apri carrello (${totalCount} articoli)`}
+              aria-label={cartLabel}
               className="relative text-white p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
             >
               <ShoppingBag size={22} aria-hidden="true" />
               {totalCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4A24E] text-black text-[11px] font-bold tabular-nums flex items-center justify-center leading-none">
+                <span aria-hidden="true" className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D4A24E] text-black text-[11px] font-bold tabular-nums flex items-center justify-center leading-none">
                   {totalCount > 99 ? '99+' : totalCount}
                 </span>
               )}
             </button>
 
             <button 
+              ref={menuBtnRef}
               type="button"
               className="text-white p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]" 
               onClick={() => setIsOpen(true)} 
@@ -85,10 +136,14 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div 
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu di navigazione mobile"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -96,9 +151,10 @@ export default function Navbar() {
             className="fixed inset-0 bg-black z-50 flex flex-col p-6 overflow-y-auto"
             style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px))' }}
           >
-            <div className="flex justify-between items-center mb-10 shrink-0">
-              <img loading="lazy" decoding="async" src="https://res.cloudinary.com/dcbomk6i8/image/upload/v1775557006/foto/hopstorm_logo_bianco_trasparente_l3ftm9.png" alt="Hop Storm — birrificio artigianale a Roma" className="h-12 w-auto" />
+            <div className="flex justify-between items-center mb-8 shrink-0 text-white">
+              <HopStormLogo className="h-[68px] w-auto" decorative />
               <button 
+                ref={closeBtnRef}
                 type="button"
                 className="text-white p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]" 
                 onClick={() => setIsOpen(false)}
@@ -108,12 +164,12 @@ export default function Navbar() {
               </button>
             </div>
             
-            <nav aria-label="Menu mobile" className="flex flex-col gap-6 text-2xl">
+            <nav aria-label="Menu mobile" className="flex flex-col gap-3 text-xl sm:text-2xl">
               {['LE NOSTRE BIRRE', 'CHI SIAMO', 'PER I LOCALI', 'PER I PRIVATI', 'CONTATTI'].map((item) => (
                 <a 
                   key={item} 
                   href={`#${item.toLowerCase().replace(/ /g, '-')}`} 
-                  className="text-white/70 hover:text-white transition-colors uppercase tracking-wider font-medium py-1"
+                  className="min-h-[44px] flex items-center text-white/80 hover:text-white transition-colors uppercase tracking-wider font-medium py-1.5"
                   onClick={() => setIsOpen(false)}
                 >
                   {item}
@@ -121,7 +177,7 @@ export default function Navbar() {
               ))}
               <a
                 href="/shop"
-                className="text-[#D4A24E] hover:text-white transition-colors uppercase tracking-wider font-semibold py-1"
+                className="min-h-[44px] flex items-center text-[#D4A24E] hover:text-white transition-colors uppercase tracking-wider font-semibold py-1.5"
                 onClick={() => {
                   trackEvent('click_order', { posizione: 'navbar_mobile' });
                   setIsOpen(false);
@@ -148,13 +204,13 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsOpen(false)}
-                className="w-full min-h-[44px] text-white/70 hover:text-[#D4A24E] transition-colors text-sm font-medium flex items-center justify-center mt-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
+                className="w-full min-h-[44px] text-white/75 hover:text-[#D4A24E] transition-colors text-sm font-medium flex items-center justify-center mt-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
               >
                 @hopstorm.brewery
               </a>
             </div>
 
-            <p className="mt-auto pt-6 text-center text-xs text-white/50 tracking-wide shrink-0">
+            <p className="mt-auto pt-6 text-center text-xs text-white/70 tracking-wide shrink-0">
               Vendita riservata ai maggiorenni · Bevi responsabilmente
             </p>
           </motion.div>

@@ -24,7 +24,6 @@ export const AllergenBadge: React.FC<AllergenBadgeProps> = ({
     return (
       <div
         className={`text-xs text-white/90 font-medium leading-relaxed ${className}`}
-        aria-label={`Allergeni: Contiene ${uppercaseAllergens} (glutine)`}
       >
         <span>Contiene: </span>
         <strong className="font-bold text-[#D4A24E] tracking-wide">
@@ -43,7 +42,6 @@ export const AllergenBadge: React.FC<AllergenBadgeProps> = ({
   return (
     <div
       className={`flex flex-col text-left ${className}`}
-      aria-label={`Allergeni: Contiene cereali con glutine: ${uppercaseAllergens}`}
     >
       <span className="text-xs font-bold uppercase opacity-75 block tracking-widest mb-1 text-white/80">
         ALLERGENI

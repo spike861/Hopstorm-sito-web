@@ -1,10 +1,19 @@
+import type { ReactNode } from 'react';
 import { beers, formatAbv } from '../data/beers';
 
 export default function Faq() {
-  const faqs = [
+  const faqs: { q: string; a: ReactNode }[] = [
     {
       q: "Come si diventa rivenditore o partner Hop Storm?",
-      a: "Hop Storm fornisce birra artigianale a bar, ristoranti e locali di Roma, Fiumicino e Ladispoli. Per diventare partner basta compilare il modulo dedicato nella sezione \"Per i locali\", indicando il locale, la zona e le birre di interesse: il birrificio risponde con disponibilità, formati e condizioni."
+      a: (
+        <>
+          Hop Storm fornisce birra artigianale a bar, ristoranti e locali a Roma e provincia, comprese Fiumicino e Ladispoli. Per diventare partner basta compilare il modulo dedicato{' '}
+          <a href="#per-i-locali" className="text-[#D4A24E] underline hover:text-white">
+            nella sezione Per i locali
+          </a>
+          , indicando il locale, la zona e le birre di interesse: il birrificio risponde con disponibilità, formati e condizioni.
+        </>
+      )
     },
     {
       q: "Che differenza c'è tra Fresh Wave, Red Moon ed Enjoy?",
@@ -13,7 +22,7 @@ export default function Faq() {
     
     {
       q: "Dove posso comprare le birre Hop Storm a Roma?",
-      a: "Le birre artigianali Hop Storm possono essere acquistate tramite ordine diretto oppure gustate nei locali e pub partner a Roma e provincia."
+      a: "Le birre artigianali Hop Storm possono essere acquistate tramite ordine diretto oppure gustate nei locali e pub partner a Roma e provincia, comprese Fiumicino e Ladispoli."
     },
     {
       q: "Quali birre produce Hop Storm?",
@@ -21,11 +30,11 @@ export default function Faq() {
     },
     {
       q: "Fornite birra artigianale a locali e ristoranti?",
-      a: "Sì, Hop Storm fornisce pub, ristoranti e locali con birra artigianale, sia in bottiglie da 330 ml che in fusti da 20 litri, senza vincoli di minimo d'ordine."
+      a: "Sì, Hop Storm fornisce pub, ristoranti e locali con birra artigianale, sia in bottiglie da 330 ml che in fusti da 20 e 24 litri, senza vincoli di minimo d'ordine."
     },
     {
       q: "Le birre sono disponibili in bottiglia o alla spina?",
-      a: "Le birre Hop Storm sono disponibili in bottiglie di vetro da 330 ml per i clienti privati, e sia in bottiglia che in fusti da 20 litri per le attività di ristorazione (alla spina)."
+      a: "Le birre Hop Storm sono disponibili in bottiglie di vetro da 330 ml per i clienti privati, e sia in bottiglia che in fusti da 20 e 24 litri per le attività di ristorazione (alla spina)."
     }
   ];
 

@@ -1,0 +1,61 @@
+name: PR Quality & Security CI
+
+on:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-security:
+    name: Build, Audit, Secret Scan & Lighthouse CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies (clean)
+        run: npm ci
+
+      - name: Security audit (high & critical)
+        run: npm audit --audit-level=high
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Build & Prerender
+        run: npm run build
+        env:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+
+      - name: Check dist/ for leaked emails and secret-looking strings
+        run: npm run check:dist
+
+      - name: Install Lighthouse CI CLI
+        run: npm install -g @lhci/cli@0.16.x
+
+      - name: Run Lighthouse CI on /, /shop, /privacy
+        run: lhci autorun
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
+
+      - name: Upload Lighthouse CI reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-ci-reports
+          path: .lighthouseci
+          retention-days: 14

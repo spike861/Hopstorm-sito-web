@@ -1,196 +1,155 @@
-import { useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import { MotionConfig } from 'motion/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import Navbar from './components/Navbar';
 import HopStormHero from './components/HopStormHero';
 import OurBeers from './components/OurBeers';
 import About from './components/About';
 import ForLocals from './components/ForLocals';
+import DoveTrovarci from './components/DoveTrovarci';
 import ForPrivate from './components/ForPrivate';
 import Contact from './components/Contact';
 import Faq from './components/Faq';
 import Footer from './components/Footer';
 import JsonLd from './components/JsonLd';
 import AgeGate from './components/AgeGate';
-import LegalPages from './components/LegalPages';
 import CookieBanner from './components/CookieBanner';
 import MobileBottomBar from './components/MobileBottomBar';
+import HopStormLogo from './components/HopStormLogo';
 import { IntroContext } from './introContext';
-import { ShopProvider } from './context/ShopContext';
-import CartDrawer from './components/shop/CartDrawer';
-import ShopPage from './components/shop/ShopPage';
-import ProductDetailPage from './components/shop/ProductDetailPage';
-import CartPage from './components/shop/CartPage';
-import OrderConfirmedPage from './components/shop/OrderConfirmedPage';
+import { ShopProvider, useShop } from './context/ShopContext';
 import ShopAgeGate from './components/shop/ShopAgeGate';
-import GestioneShopPage from './components/shop/GestioneShopPage';
-import CheckoutPage from './components/shop/CheckoutPage';
 import { trackPageView } from './utils/analytics';
+import { applySeoMeta } from './utils/seo';
+
+const LegalPages = lazy(() => import('./components/LegalPages'));
+const ShopPage = lazy(() => import('./components/shop/ShopPage'));
+const ProductDetailPage = lazy(() => import('./components/shop/ProductDetailPage'));
+const CartPage = lazy(() => import('./components/shop/CartPage'));
+const CheckoutPage = lazy(() => import('./components/shop/CheckoutPage'));
+const OrderConfirmedPage = lazy(() => import('./components/shop/OrderConfirmedPage'));
+const CartDrawer = lazy(() => import('./components/shop/CartDrawer'));
+
+function RouteSkeleton({ variant }: { variant: 'shop' | 'detail' | 'article' }) {
+  return (
+    <section
+      aria-busy="true"
+      aria-label="Caricamento pagina"
+      className="bg-black min-h-screen pt-32 md:pt-36 pb-28 px-6 animate-pulse"
+    >
+      <div className="max-w-7xl mx-auto">
+        {variant === 'shop' ? (
+          <>
+            <div className="h-4 w-32 bg-white/10 rounded mb-10" />
+            <div className="h-12 w-72 bg-white/10 rounded mb-4" />
+            <div className="h-5 w-96 max-w-full bg-white/5 rounded mb-12" />
+            <div className="flex flex-wrap gap-2 mb-8">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <div key={idx} className="h-11 w-24 rounded-full bg-white/5" />
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
+                >
+                  <div className="aspect-square bg-white/5" />
+                  <div className="p-6 space-y-3">
+                    <div className="h-3 w-24 bg-white/10 rounded" />
+                    <div className="h-5 w-3/4 bg-white/10 rounded" />
+                    <div className="h-4 w-full bg-white/5 rounded" />
+                    <div className="h-11 w-full bg-white/10 rounded-full mt-4" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : variant === 'detail' ? (
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
+            <div className="aspect-square bg-[#0A0A0A] border border-white/10 rounded-2xl" />
+            <div className="space-y-5">
+              <div className="h-4 w-40 bg-white/10 rounded" />
+              <div className="h-10 w-3/4 bg-white/10 rounded" />
+              <div className="h-8 w-28 bg-white/10 rounded" />
+              <div className="h-24 w-full bg-white/5 rounded" />
+              <div className="h-12 w-full bg-white/10 rounded-full" />
+            </div>
+          </div>
+        ) : (
+          <div className="max-w-3xl mx-auto space-y-6">
+            <div className="h-4 w-32 bg-white/10 rounded" />
+            <div className="h-12 w-3/4 bg-white/10 rounded" />
+            <div className="h-5 w-full bg-white/5 rounded" />
+            <div className="h-5 w-11/12 bg-white/5 rounded" />
+            <div className="h-5 w-4/5 bg-white/5 rounded" />
+            <div className="h-40 w-full bg-white/5 rounded-2xl" />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function LazyCartDrawer() {
+  const { isCartOpen } = useShop();
+  const [hasBeenOpened, setHasBeenOpened] = useState(false);
+
+  useEffect(() => {
+    if (isCartOpen) {
+      setHasBeenOpened(true);
+    }
+  }, [isCartOpen]);
+
+  if (!hasBeenOpened && !isCartOpen) {
+    return null;
+  }
+
+  return (
+    <Suspense fallback={null}>
+      <CartDrawer />
+    </Suspense>
+  );
+}
+
+function VercelSpeedInsights({ route }: { route: string }) {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const host = window.location.hostname.toLowerCase();
+    const isLocalOrSandbox =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      host === '[::1]' ||
+      host.endsWith('.run.app');
+    if (!isLocalOrSandbox) {
+      setEnabled(true);
+    }
+  }, []);
+
+  if (!enabled) return null;
+  return <SpeedInsights route={route} />;
+}
 
 export default function App() {
-  const isHomeInitial =
-    typeof window !== 'undefined' &&
-    window.location.pathname === '/';
-
-  const [step, setStep] = useState<number>(() =>
-    isHomeInitial ? 0 : 3
+  const [reduced, setReduced] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
   );
-  const stepRef = useRef<number>(isHomeInitial ? 0 : 3);
-  const lastStepAt = useRef(0);
-  const reduced = typeof window !== 'undefined' ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
 
   useEffect(() => {
-    
+    if (typeof window === 'undefined') return;
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(mql.matches);
+    setReduced(mql.matches);
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
   }, []);
 
-  useEffect(() => {
-    
-    if ('scrollRestoration' in history) {
-      history.scrollRestoration = "manual";
-    }
-    window.scrollTo(0, 0);
-
-    const html = document.documentElement;
-    const prevHtml = html.style.overflow;
-    const prevBody = document.body.style.overflow;
-    const prevOverscroll = document.body.style.overscrollBehavior;
-
-    let mounted = 0;
-    let revealTime = 0;
-    let maxScroll = 0;
-    let rearmTimer: ReturnType<typeof setTimeout> | null = null;
-    const opts = { passive: true } as AddEventListenerOptions;
-
-    let touchStartX = 0;
-    let touchStartY = 0;
-
-    const arm = () => {
-      if (window.location.pathname !== '/') {
-        stepRef.current = 3;
-        setStep(3);
-        return;
-      }
-      mounted = Date.now();
-      stepRef.current = 0;
-      setStep(0);
-      html.style.overflow = "hidden";
-      document.body.style.overflow = "hidden";
-      document.body.style.overscrollBehavior = "none";
-      window.addEventListener("wheel", onWheel, opts);
-      window.addEventListener("touchstart", onTouchStart, opts);
-      window.addEventListener("touchmove", onTouch, opts);
-      window.addEventListener("scroll", onScroll, opts);
-      window.addEventListener("keydown", onKey);
-    };
-
-    const disarm = () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouch);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("keydown", onKey);
-      html.style.overflow = prevHtml;
-      document.body.style.overflow = prevBody;
-      document.body.style.overscrollBehavior = prevOverscroll;
-    };
-
-    const unlock = () => {
-      disarm();
-    };
-
-    const COOLDOWN = 700;
-    const advance = () => {
-      const now = Date.now();
-      if (now - mounted < 400) return;
-      if (now - lastStepAt.current < COOLDOWN) return;
-      if (stepRef.current >= 3) return;
-      lastStepAt.current = now;
-
-      const isMobileViewport = window.innerWidth <= 768;
-      if (isMobileViewport) {
-        stepRef.current = 3;
-        setStep(3);
-        revealTime = Date.now();
-        setTimeout(unlock, 700);
-        return;
-      }
-
-      stepRef.current += 1;
-      setStep(stepRef.current);
-      if (stepRef.current === 3) {
-        revealTime = Date.now();
-        setTimeout(unlock, 900);
-      }
-    };
-
-    const onWheel = (e: WheelEvent) => {
-      if (stepRef.current >= 3) return;
-      if (Math.abs(e.deltaY) < 2) return;
-      advance();
-    };
-    const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
-    };
-    const onTouch = (e: TouchEvent) => { 
-      if (stepRef.current >= 3) return;
-      if (e.touches.length === 0) return;
-      const dx = Math.abs(e.touches[0].clientX - touchStartX);
-      const dy = Math.abs(e.touches[0].clientY - touchStartY);
-      if (dy > dx && dy > 10) {
-        advance();
-      }
-    };
-    const onScroll = () => {
-      if (stepRef.current >= 3) return;
-      if (window.scrollY <= 0) return;
-      advance();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (stepRef.current >= 3) return;
-      if ([" ", "ArrowDown", "PageDown"].includes(e.key)) advance();
-      if (e.key === "Tab") {
-        lastStepAt.current = Date.now();
-        stepRef.current = 3;
-        setStep(3);
-        revealTime = Date.now();
-        setTimeout(unlock, 900);
-      }
-    };
-
-    const monitorRearm = () => {
-      if (window.location.pathname !== '/' || window.innerWidth <= 768) return;
-      if (stepRef.current < 3) return;
-      if (Date.now() - revealTime < 900) return;
-
-      maxScroll = Math.max(maxScroll, window.scrollY);
-      if (maxScroll > 200 && window.scrollY <= 4) {
-        if (!rearmTimer) {
-          rearmTimer = setTimeout(() => {
-            if (window.location.pathname === '/' && window.scrollY <= 4) {
-              maxScroll = 0;
-              arm();
-            }
-            rearmTimer = null;
-          }, 400);
-        }
-      } else {
-        if (rearmTimer) {
-          clearTimeout(rearmTimer);
-          rearmTimer = null;
-        }
-      }
-    };
-
-    arm();
-    window.addEventListener("scroll", monitorRearm, opts);
-
-    return () => {
-      if (rearmTimer) clearTimeout(rearmTimer);
-      window.removeEventListener("scroll", monitorRearm);
-      disarm();
-    };
-  }, []);
+  const step = 3;
 
   const [currentPath, setCurrentPath] = useState<string>(() => 
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -200,13 +159,6 @@ export default function App() {
     const handlePopState = () => {
       const nextPath = window.location.pathname;
       setCurrentPath(nextPath);
-      if (nextPath !== '/') {
-        stepRef.current = 3;
-        setStep(3);
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
-        document.body.style.overscrollBehavior = '';
-      }
     };
 
     const handleLinkClick = (e: MouseEvent) => {
@@ -222,14 +174,9 @@ export default function App() {
         e.preventDefault();
         window.history.pushState({}, '', '/');
         setCurrentPath('/');
-        stepRef.current = 3;
-        setStep(3);
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
-        document.body.style.overscrollBehavior = '';
         setTimeout(() => {
           const el = document.getElementById(hashId);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
+          if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
         }, 80);
         return;
       }
@@ -243,13 +190,6 @@ export default function App() {
         if (window.location.pathname !== href) {
           window.history.pushState({}, '', href);
           setCurrentPath(href);
-        }
-        if (href !== '/') {
-          stepRef.current = 3;
-          setStep(3);
-          document.documentElement.style.overflow = '';
-          document.body.style.overflow = '';
-          document.body.style.overscrollBehavior = '';
         }
         window.scrollTo(0, 0);
       }
@@ -271,41 +211,29 @@ export default function App() {
   const isCheckoutPage = normalizedPath === '/checkout';
   const shopProductId = normalizedPath.startsWith('/shop/') ? normalizedPath.slice('/shop/'.length) : null;
   const isOrderConfirmed = normalizedPath === '/ordine-confermato';
-  const isGestioneShop = normalizedPath === '/gestione-shop';
   const isShopArea = isShopIndex || isCartPage || isCheckoutPage || Boolean(shopProductId);
-  const isNotFound = !isLegalPage && !isShopIndex && !isCartPage && !isCheckoutPage && !shopProductId && !isOrderConfirmed && !isGestioneShop && normalizedPath !== '/';
+  const isHomePage = normalizedPath === '/';
+  const isNotFound =
+    normalizedPath === '/404' ||
+    (!isLegalPage && !isShopIndex && !isCartPage && !isCheckoutPage && !shopProductId && !isOrderConfirmed && !isHomePage);
 
   useEffect(() => {
-    let metaRobots = document.querySelector("meta[name='robots']");
-    if (!metaRobots) {
-      metaRobots = document.createElement('meta');
-      metaRobots.setAttribute('name', 'robots');
-      document.head.appendChild(metaRobots);
-    }
-
     if (isNotFound) {
-      document.title = 'Pagina non trovata | Hop Storm';
-      metaRobots.setAttribute('content', 'noindex');
-    } else if (isGestioneShop) {
-      metaRobots.setAttribute('content', 'noindex, nofollow');
-    } else if (normalizedPath === '/') {
-      document.title = 'Hop Storm | Birrificio Artigianale Indipendente a Roma';
-      metaRobots.setAttribute('content', 'index, follow');
-      const metaDesc = document.querySelector("meta[name='description']");
-      if (metaDesc) {
-        metaDesc.setAttribute(
-          'content',
-          'Birrificio artigianale indipendente a Roma. Fresh Wave, Red Moon ed Enjoy: birre non filtrate né pastorizzate, per locali e privati. Fusti e bottiglie 33cl.'
-        );
-      }
-      const linkCan = document.querySelector("link[rel='canonical']");
-      if (linkCan) {
-        linkCan.setAttribute('href', 'https://www.hopstorm.it/');
-      }
-    } else if (!isOrderConfirmed && !isCartPage && !isCheckoutPage) {
-      metaRobots.setAttribute('content', 'index, follow');
+      applySeoMeta({
+        title: '404 — Pagina non trovata | Hop Storm',
+        description: 'La pagina richiesta non esiste o è stata spostata. Torna alla home di Hop Storm o visita lo shop online.',
+        robots: 'noindex, nofollow',
+      });
+    } else if (isHomePage) {
+      applySeoMeta({
+        title: 'Hop Storm | Birrificio Artigianale Indipendente a Roma',
+        description: 'Birrificio artigianale indipendente a Roma. Fresh Wave, Red Moon ed Enjoy: birre non filtrate né pastorizzate, per locali e privati. Fusti e bottiglie 33cl.',
+        canonical: 'https://www.hopstorm.it/',
+        robots: 'index, follow',
+        ogType: 'website',
+      });
     }
-  }, [normalizedPath, isNotFound, isOrderConfirmed, isCartPage, isCheckoutPage, isGestioneShop]);
+  }, [isHomePage, isNotFound]);
 
   const isFirstPageViewRef = useRef(true);
   useEffect(() => {
@@ -317,54 +245,95 @@ export default function App() {
   }, [normalizedPath]);
 
   return (
-    <IntroContext.Provider value={{ step, reduced }}>
-      <ShopProvider>
-        <div className="bg-black min-h-screen text-white font-sans selection:bg-[#D4A24E] selection:text-black">
-          <JsonLd />
-          {isGestioneShop ? null : isShopArea ? <ShopAgeGate /> : <AgeGate />}
-          <CookieBanner />
-          <CartDrawer />
-          <Navbar />
-          <main>
-            {isNotFound ? (
-              <div className="pt-40 pb-24 px-6 min-h-[70vh] flex flex-col items-center justify-center text-center">
-                <img loading="lazy" decoding="async" src="https://res.cloudinary.com/dcbomk6i8/image/upload/v1775557006/foto/hopstorm_logo_bianco_trasparente_l3ftm9.png" alt="Hop Storm — birrificio artigianale a Roma" className="h-24 w-auto mb-8 opacity-50" />
-                <h1 className="text-4xl md:text-6xl font-bold text-white tracking-tighter mb-4">404</h1>
-                <p className="text-white/60 text-xl mb-8">La pagina che cerchi non esiste o è stata spostata.</p>
-                <a href="/" className="bg-[#D4A24E] text-black hover:bg-white transition-colors px-8 py-4 rounded-full font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]">
-                  Torna alla Home
-                </a>
-              </div>
-            ) : isLegalPage ? (
-              <LegalPages currentHash={normalizedPath} />
-            ) : isGestioneShop ? (
-              <GestioneShopPage />
-            ) : isOrderConfirmed ? (
-              <OrderConfirmedPage />
-            ) : isCheckoutPage ? (
-              <CheckoutPage />
-            ) : isCartPage ? (
-              <CartPage />
-            ) : shopProductId ? (
-              <ProductDetailPage productId={shopProductId} />
-            ) : isShopIndex ? (
-              <ShopPage />
-            ) : (
-              <>
-                <HopStormHero />
-                <OurBeers />
-                <About />
-                <ForLocals />
-                <ForPrivate />
-                <Contact />
-                <Faq />
-                <MobileBottomBar />
-              </>
-            )}
-          </main>
-          <Footer />
-        </div>
-      </ShopProvider>
-    </IntroContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <IntroContext.Provider value={{ step, reduced }}>
+        <ShopProvider>
+          <div className="bg-black min-h-screen text-white font-sans selection:bg-[#D4A24E] selection:text-black">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1100] focus:px-5 focus:py-3 focus:rounded-full focus:bg-[#D4A24E] focus:text-black focus:font-bold focus:text-sm focus:shadow-2xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white"
+            >
+              Salta al contenuto
+            </a>
+            {isHomePage && <JsonLd />}
+            {isShopArea ? <ShopAgeGate /> : <AgeGate />}
+            <CookieBanner />
+            <LazyCartDrawer />
+            <Navbar />
+            <main id="main-content" tabIndex={-1} className="focus:outline-none">
+              {isNotFound ? (
+                <section
+                  aria-labelledby="not-found-title"
+                  className="pt-40 pb-24 px-6 min-h-[75vh] flex flex-col items-center justify-center text-center"
+                >
+                  <HopStormLogo className="h-[134px] w-auto mb-8 opacity-75 text-white" decorative />
+                  <p className="text-xs uppercase tracking-[0.25em] text-[#D4A24E] font-semibold mb-3">
+                    Errore 404
+                  </p>
+                  <h1 id="not-found-title" className="text-4xl md:text-6xl font-bold text-white tracking-tighter mb-4">
+                    Pagina non trovata
+                  </h1>
+                  <p className="text-white/75 text-lg md:text-xl max-w-md mb-10">
+                    La pagina che cerchi non esiste o è stata spostata. Esplora le nostre birre artigianali dalla home o dallo shop.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    <a
+                      href="/"
+                      className="min-h-[48px] inline-flex items-center justify-center bg-[#D4A24E] text-black hover:bg-white transition-colors px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
+                    >
+                      Torna alla Home
+                    </a>
+                    <a
+                      href="/shop"
+                      className="min-h-[48px] inline-flex items-center justify-center border border-white/25 text-white hover:border-[#D4A24E] hover:text-[#D4A24E] transition-colors px-8 py-3.5 rounded-full font-bold text-xs uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
+                    >
+                      Vai allo Shop
+                    </a>
+                  </div>
+                </section>
+              ) : isLegalPage ? (
+                <Suspense fallback={<RouteSkeleton variant="article" />}>
+                  <LegalPages currentHash={normalizedPath} />
+                </Suspense>
+              ) : isOrderConfirmed ? (
+                <Suspense fallback={<RouteSkeleton variant="article" />}>
+                  <OrderConfirmedPage />
+                </Suspense>
+              ) : isCheckoutPage ? (
+                <Suspense fallback={<RouteSkeleton variant="article" />}>
+                  <CheckoutPage />
+                </Suspense>
+              ) : isCartPage ? (
+                <Suspense fallback={<RouteSkeleton variant="article" />}>
+                  <CartPage />
+                </Suspense>
+              ) : shopProductId ? (
+                <Suspense fallback={<RouteSkeleton variant="detail" />}>
+                  <ProductDetailPage productId={shopProductId} />
+                </Suspense>
+              ) : isShopIndex ? (
+                <Suspense fallback={<RouteSkeleton variant="shop" />}>
+                  <ShopPage />
+                </Suspense>
+              ) : (
+                <>
+                  <HopStormHero />
+                  <OurBeers />
+                  <About />
+                  <ForLocals />
+                  <DoveTrovarci />
+                  <ForPrivate />
+                  <Contact />
+                  <Faq />
+                  <MobileBottomBar />
+                </>
+              )}
+            </main>
+            <Footer />
+            <VercelSpeedInsights route={shopProductId ? '/shop/[id]' : normalizedPath} />
+          </div>
+        </ShopProvider>
+      </IntroContext.Provider>
+    </MotionConfig>
   );
 }

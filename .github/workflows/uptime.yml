@@ -1,0 +1,129 @@
+name: Uptime Check
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uptime:
+    name: Check Production Site & Apps Script Products API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check / and Apps Script products endpoint
+        id: check
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://www.hopstorm.it/' }}
+          APPS_SCRIPT_URL: ${{ vars.SHOP_API_URL || 'https://script.google.com/macros/s/AKfycbzHKoq_1huCA_NFh2M5afDw2IbXISyNmZ-f6XJ4LCD2cVMimxucFRBODZSylpCC3IYz/exec' }}
+        run: |
+          node -e '
+            const siteUrl = process.env.SITE_URL;
+            const scriptBase = process.env.APPS_SCRIPT_URL;
+            const sep = scriptBase.includes("?") ? "&" : "?";
+            const productsUrl = `${scriptBase}${sep}action=products`;
+
+            async function checkEndpoint(label, url, validator) {
+              const started = Date.now();
+              const res = await fetch(url, {
+                redirect: "follow",
+                signal: AbortSignal.timeout(15000),
+                headers: { "User-Agent": "HopStorm-Uptime-Monitor/1.0" },
+              });
+              const elapsed = Date.now() - started;
+              if (!res.ok) {
+                throw new Error(`${label} returned HTTP ${res.status} (${elapsed}ms)`);
+              }
+              const body = await res.text();
+              validator(body, elapsed);
+              console.log(`OK ${label}: HTTP ${res.status} in ${elapsed}ms`);
+            }
+
+            (async () => {
+              const errors = [];
+              try {
+                await checkEndpoint("Homepage (/)", siteUrl, (html) => {
+                  if (!html.includes("<title>") || !html.toLowerCase().includes("hop storm")) {
+                    throw new Error("Homepage response missing expected Hop Storm content");
+                  }
+                });
+              } catch (err) {
+                errors.push(`Homepage check failed: ${err.message}`);
+              }
+
+              try {
+                await checkEndpoint("Apps Script (?action=products)", productsUrl, (text) => {
+                  let data;
+                  try {
+                    data = JSON.parse(text);
+                  } catch {
+                    throw new Error("Apps Script endpoint did not return valid JSON");
+                  }
+                  if (!data || !data.ok || !Array.isArray(data.products) || data.products.length === 0) {
+                    throw new Error(`Unexpected products payload (ok=${data?.ok}, count=${data?.products?.length ?? 0})`);
+                  }
+                });
+              } catch (err) {
+                errors.push(`Apps Script products check failed: ${err.message}`);
+              }
+
+              if (errors.length > 0) {
+                const fs = require("node:fs");
+                fs.writeFileSync("/tmp/uptime-error.txt", errors.join("\n"), "utf8");
+                console.error(errors.join("\n"));
+                process.exit(1);
+              }
+            })();
+          '
+
+      - name: Send failure email via Resend
+        if: failure() && env.RESEND_API_KEY != '' && env.UPTIME_ALERT_EMAIL != ''
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          UPTIME_ALERT_EMAIL: ${{ secrets.UPTIME_ALERT_EMAIL }}
+          CONTACT_FROM: ${{ secrets.CONTACT_FROM || 'Hop Storm Monitor <noreply@hopstorm.it>' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const errorDetails = fs.existsSync("/tmp/uptime-error.txt")
+              ? fs.readFileSync("/tmp/uptime-error.txt", "utf8")
+              : "Uptime check failed without captured stdout details.";
+
+            const recipients = process.env.UPTIME_ALERT_EMAIL
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+
+            fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${process.env.RESEND_API_KEY}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                from: process.env.CONTACT_FROM,
+                to: recipients,
+                subject: "[ALERT] Hop Storm Uptime Check Failed",
+                text: [
+                  "Hop Storm automated uptime monitor detected a failure.",
+                  "",
+                  "Timestamp (UTC): " + new Date().toISOString(),
+                  "Workflow Run: " + process.env.RUN_URL,
+                  "",
+                  "Details:",
+                  errorDetails,
+                ].join("\n"),
+              }),
+            }).then(async (res) => {
+              if (!res.ok) {
+                console.error("Failed to send alert email via Resend:", res.status, await res.text());
+                process.exit(1);
+              }
+              console.log("Alert email sent via Resend.");
+            });
+          '

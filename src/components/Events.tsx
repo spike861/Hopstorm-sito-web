@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { MapPin, Calendar, ArrowRight, Mail } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
+import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
 export default function Events() {
   const upcomingEvents = [
@@ -72,7 +73,9 @@ export default function Events() {
               {/* Image Side */}
               <div className="lg:w-2/5 relative h-64 lg:h-auto overflow-hidden">
                 <img loading="lazy" decoding="async" 
-                  src={event.image} 
+                  src={cloudinaryUrl(event.image, { width: 800, crop: 'limit' })}
+                  srcSet={cloudinarySrcSet(event.image, [480, 800, 1200], { crop: 'limit' })}
+                  sizes="(max-width: 1024px) 100vw, 40vw"
                   alt={`Locandina o immagine dell'evento: ${event.title}`} 
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
@@ -113,12 +116,12 @@ export default function Events() {
                     <div className="text-white/70 text-sm flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-white/30"></span> {event.time}</div>
                   </div>
                   <a 
-                    href="https://wa.me/393491973069?text=Ciao%2C%20vorrei%20info%20sull'evento%20di%20boxe%20al%20Palatorrino." 
+                    href="https://wa.me/393491973069?text=Ciao%20Hop%20Storm%2C%20vorrei%20informazioni%20per%20un%20ordine%20privato" 
                     target="_blank" 
-                    rel="noopener noreferrer" 
+                    rel="noopener" 
                     onClick={() => trackEvent('click_whatsapp', { sezione: 'eventi' })}
-                    aria-label={`Richiedi informazioni e partecipa all'evento ${event.title} su WhatsApp`}
-                    className="w-full sm:w-auto bg-gradient-to-r from-[#D4A24E] to-[#C0392B] text-white hover:shadow-[0_0_20px_rgba(212,162,78,0.4)] transition-all px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm uppercase tracking-wider whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+                    aria-label={`Partecipa Ora — chiedi info su ${event.title} su WhatsApp`}
+                    className="w-full sm:w-auto min-h-[48px] bg-gradient-to-r from-[#D4A24E] to-[#C0392B] text-white hover:shadow-[0_0_20px_rgba(212,162,78,0.4)] transition-all px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 text-sm uppercase tracking-wider whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
                   >
                     Partecipa Ora <ArrowRight size={18} aria-hidden="true" />
                   </a>
@@ -146,7 +149,9 @@ export default function Events() {
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#050505]">
                   <img loading="lazy" decoding="async" 
-                    src={event.image} 
+                    src={cloudinaryUrl(event.image, { width: 640, crop: 'limit' })}
+                    srcSet={cloudinarySrcSet(event.image, [400, 640, 960], { crop: 'limit' })}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     alt={`Locandina o immagine dell'evento: ${event.title}`} 
                     className="w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
                   />
@@ -188,14 +193,17 @@ export default function Events() {
           <form className="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto" onSubmit={(e) => e.preventDefault()}>
             <input 
               type="email" 
+              inputMode="email"
+              autoComplete="email"
+              aria-label="Indirizzo email per la newsletter"
               placeholder="La tua email" 
-              className="flex-grow bg-black/50 border border-white/10 rounded-xl px-6 py-4 text-white placeholder:text-white/30 focus:outline-none focus:border-[#D4A24E] transition-colors"
+              className="flex-grow bg-black/50 border border-white/10 rounded-xl px-6 py-4 text-base text-white placeholder:text-white/55 focus:outline-none focus:border-[#D4A24E] transition-colors"
               required
             />
             <button 
               type="submit" 
               aria-label="Iscriviti alla newsletter Hop Storm"
-              className="bg-[#D4A24E] text-black hover:bg-white transition-colors px-8 py-4 rounded-xl font-bold text-sm uppercase tracking-wider whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+              className="min-h-[48px] bg-[#D4A24E] text-black hover:bg-white transition-colors px-8 py-4 rounded-xl font-bold text-sm uppercase tracking-wider whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
             >
               Iscriviti
             </button>

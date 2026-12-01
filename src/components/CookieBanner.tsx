@@ -162,7 +162,7 @@ export default function CookieBanner() {
             <button
               type="button"
               onClick={handleClose}
-              className="absolute top-5 right-5 text-white/60 hover:text-white p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] rounded-lg"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/75 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] rounded-lg"
               aria-label="Chiudi e rifiuta i cookie non necessari"
             >
               <X size={22} aria-hidden="true" />
@@ -206,7 +206,7 @@ export default function CookieBanner() {
               <button
                 type="button"
                 onClick={() => setShowPreferences(true)}
-                className="order-3 sm:order-1 px-5 py-3 rounded-full border border-white/20 hover:border-white text-white/90 hover:text-white bg-white/5 hover:bg-white/10 font-medium text-sm transition-all text-center flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                className="order-3 sm:order-1 min-h-[44px] px-5 py-3 rounded-full border border-white/20 hover:border-white text-white/90 hover:text-white bg-white/5 hover:bg-white/10 font-medium text-sm transition-all text-center flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
                 <Settings size={16} aria-hidden="true" />
                 <span>Personalizza</span>
@@ -216,14 +216,14 @@ export default function CookieBanner() {
                 <button
                   type="button"
                   onClick={handleRejectAll}
-                  className="px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+                  className="min-h-[44px] px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
                 >
                   Rifiuta tutti
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+                  className="min-h-[44px] px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
                 >
                   Accetta tutti
                 </button>
@@ -236,7 +236,7 @@ export default function CookieBanner() {
             <button
               type="button"
               onClick={handleClose}
-              className="absolute top-5 right-5 text-white/60 hover:text-white p-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] rounded-lg"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/75 hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] rounded-lg"
               aria-label="Chiudi la schermata preferenze cookie"
             >
               <X size={22} aria-hidden="true" />
@@ -259,7 +259,7 @@ export default function CookieBanner() {
                       Obbligatori
                     </span>
                   </div>
-                  <p className="text-white/60 text-xs md:text-sm leading-relaxed">
+                  <p className="text-white/75 text-xs md:text-sm leading-relaxed">
                     Strettamente indispensabili per la navigazione, la sicurezza tecnica, il controllo dell'età (Age Gate) e la memorizzazione della scelta dei cookie. Non possono essere disattivati.
                   </p>
                 </div>
@@ -273,15 +273,15 @@ export default function CookieBanner() {
                 <div className="pr-2">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="text-white font-bold text-base">Cookie Analitici</h3>
-                    <span className="text-xs uppercase font-mono tracking-widest bg-white/10 text-white/70 px-2 py-0.5 rounded-full">
+                    <span className="text-xs uppercase font-mono tracking-widest bg-white/10 text-white/75 px-2 py-0.5 rounded-full">
                       Opzionali
                     </span>
                   </div>
-                  <p className="text-white/60 text-xs md:text-sm leading-relaxed">
+                  <p className="text-white/75 text-xs md:text-sm leading-relaxed">
                     Permettono di analizzare in modo anonimizzato il traffico e le modalità d'uso del sito per ottimizzare l'esperienza utente e le prestazioni della pagina.
                   </p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <label className="relative inline-flex items-center cursor-pointer shrink-0 min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={prefs.analytics}
@@ -289,7 +289,7 @@ export default function CookieBanner() {
                     className="sr-only peer"
                     aria-label="Attiva cookie analitici"
                   />
-                  <div className="w-12 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D4A24E]"></div>
+                  <div className="w-12 h-6 bg-white/25 peer-focus-visible:ring-2 peer-focus-visible:ring-[#D4A24E] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#0A0A0A] rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1/2 after:-translate-y-1/2 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D4A24E]"></div>
                 </label>
               </div>
 
@@ -298,15 +298,15 @@ export default function CookieBanner() {
                 <div className="pr-2">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="text-white font-bold text-base">Cookie di Marketing e Profilazione</h3>
-                    <span className="text-xs uppercase font-mono tracking-widest bg-white/10 text-white/70 px-2 py-0.5 rounded-full">
+                    <span className="text-xs uppercase font-mono tracking-widest bg-white/10 text-white/75 px-2 py-0.5 rounded-full">
                       Opzionali
                     </span>
                   </div>
-                  <p className="text-white/60 text-xs md:text-sm leading-relaxed">
+                  <p className="text-white/75 text-xs md:text-sm leading-relaxed">
                     Utilizzati per mostrarti comunicazioni mirate e annunci personalizzati in base ai tuoi interessi e alle abitudini di navigazione.
                   </p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <label className="relative inline-flex items-center cursor-pointer shrink-0 min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={prefs.marketing}
@@ -314,7 +314,7 @@ export default function CookieBanner() {
                     className="sr-only peer"
                     aria-label="Attiva cookie di marketing e profilazione"
                   />
-                  <div className="w-12 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D4A24E]"></div>
+                  <div className="w-12 h-6 bg-white/25 peer-focus-visible:ring-2 peer-focus-visible:ring-[#D4A24E] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#0A0A0A] rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1/2 after:-translate-y-1/2 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D4A24E]"></div>
                 </label>
               </div>
             </div>
@@ -324,7 +324,7 @@ export default function CookieBanner() {
               <button
                 type="button"
                 onClick={() => setShowPreferences(false)}
-                className="order-3 sm:order-1 px-5 py-3 rounded-full border border-white/20 hover:border-white text-white/80 hover:text-white text-sm font-medium transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                className="order-3 sm:order-1 min-h-[44px] px-5 py-3 rounded-full border border-white/20 hover:border-white text-white/80 hover:text-white text-sm font-medium transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
                 Indietro
               </button>
@@ -333,21 +333,21 @@ export default function CookieBanner() {
                 <button
                   type="button"
                   onClick={handleRejectAll}
-                  className="px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+                  className="min-h-[44px] px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
                 >
                   Rifiuta tutti
                 </button>
                 <button
                   type="button"
                   onClick={handleSavePreferences}
-                  className="px-6 py-3 rounded-full border-2 border-white/40 bg-white/10 hover:bg-white hover:text-black hover:border-white text-white font-bold text-sm transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  className="min-h-[44px] px-6 py-3 rounded-full border-2 border-white/40 bg-white/10 hover:bg-white hover:text-black hover:border-white text-white font-bold text-sm transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                 >
                   Salva preferenze
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+                  className="min-h-[44px] px-6 py-3 rounded-full border-2 border-[#D4A24E] bg-[#D4A24E] text-black font-bold text-sm hover:bg-white hover:border-white transition-all text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
                 >
                   Accetta tutti
                 </button>

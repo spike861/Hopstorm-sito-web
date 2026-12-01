@@ -4,26 +4,30 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { beers, formatAbv } from '../data/beers';
 import AllergenBadge from './AllergenBadge';
 import { trackEvent } from '../utils/analytics';
+import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
+import { useIntro } from '../introContext';
 
 const BlurEdgeText = ({ text, color, delayOffset = 0, charDelay = 90, className = "" }: { text: string, color?: string, delayOffset?: number, charDelay?: number, className?: string }) => {
   let charCount = 0;
   return (
-    <span aria-label={text} className={`blur-edge-wrapper ${className}`}>
-      {text.split(' ').map((word, wIdx, arr) => (
-        <span key={wIdx} className="inline-block whitespace-nowrap" style={{ color }}>
-          {word.split('').map((char, cIdx) => (
-            <span 
-              key={cIdx} 
-              aria-hidden="true" 
-              className="blur-edge-char inline-block"
-              style={{ '--char-idx': charCount++, '--delay-offset': `${delayOffset}ms`, '--char-delay': `${charDelay}ms` } as any}
-            >
-              {char}
-            </span>
-          ))}
-          {wIdx < arr.length - 1 && (() => { charCount++; return <span className="inline-block">&nbsp;</span>; })()}
-        </span>
-      ))}
+    <span className={`blur-edge-wrapper ${className}`}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.split(' ').map((word, wIdx, arr) => (
+          <span key={wIdx} className="inline-block whitespace-nowrap" style={{ color }}>
+            {word.split('').map((char, cIdx) => (
+              <span 
+                key={cIdx} 
+                className="blur-edge-char inline-block"
+                style={{ '--char-idx': charCount++, '--delay-offset': `${delayOffset}ms`, '--char-delay': `${charDelay}ms` } as React.CSSProperties}
+              >
+                {char}
+              </span>
+            ))}
+            {wIdx < arr.length - 1 && (() => { charCount++; return <span className="inline-block">&nbsp;</span>; })()}
+          </span>
+        ))}
+      </span>
     </span>
   );
 };
@@ -31,35 +35,36 @@ const BlurEdgeText = ({ text, color, delayOffset = 0, charDelay = 90, className 
 const BEERS = beers;
 
 const CornerBrackets = () => (
-  <>
+  <div aria-hidden="true">
     <div className="absolute top-6 left-6 w-8 h-8 border-t border-l border-white/20 is-anim anim-bracket origin-top-left" />
     <div className="absolute top-6 right-6 w-8 h-8 border-t border-r border-white/20 is-anim anim-bracket origin-top-right" />
     <div className="absolute bottom-6 left-6 w-8 h-8 border-b border-l border-white/20 is-anim anim-bracket origin-bottom-left" />
     <div className="absolute bottom-6 right-6 w-8 h-8 border-b border-r border-white/20 is-anim anim-bracket origin-bottom-right" />
-  </>
+  </div>
 );
 
-const MicroLabels = ({ counter, color = "currentColor", invert = false, isScene1 = false }: any) => (
-  <>
-    <div className={`absolute top-8 left-12 text-xs font-mono tracking-[0.2em] uppercase rotate-90 origin-left hidden md:block is-anim anim-microlabel ${invert ? 'text-current' : 'text-white'}`}>HOP STORM</div>
+const MicroLabels = ({ counter, color = "currentColor", invert = false, isScene1 = false }: { counter: string; color?: string; invert?: boolean; isScene1?: boolean }) => (
+  <div aria-hidden="true">
+    <div className={`absolute top-8 left-12 text-xs font-mono tracking-[0.2em] uppercase rotate-90 origin-left hidden lg:block is-anim anim-microlabel ${invert ? 'text-current' : 'text-white'}`}>HOP STORM</div>
     
     {isScene1 ? (
-      <div className="absolute top-8 right-8 text-xs font-mono tracking-[0.2em] hidden md:block">
-        <span className="absolute right-0 s1-c1 is-anim" style={{color: BEERS[0].color}}>01</span>
-        <span className="absolute right-0 s1-c2 is-anim" style={{color: BEERS[1].color}}>02</span>
-        <span className="absolute right-0 s1-c3 is-anim" style={{color: BEERS[2].color}}>03</span>
+      <div className="absolute top-8 right-8 text-xs font-mono tracking-[0.2em] hidden lg:block">
+        <span className="absolute right-0 s1-c1 is-anim" style={{color: BEERS[0].textColor || BEERS[0].color}}>01</span>
+        <span className="absolute right-0 s1-c2 is-anim" style={{color: BEERS[1].textColor || BEERS[1].color}}>02</span>
+        <span className="absolute right-0 s1-c3 is-anim" style={{color: BEERS[2].textColor || BEERS[2].color}}>03</span>
       </div>
     ) : (
-      <div className={`absolute top-8 right-8 text-xs font-mono tracking-[0.2em] hidden md:block is-anim anim-microlabel ${invert ? 'text-current' : 'text-white'}`} style={{ color }}>{counter}</div>
+      <div className={`absolute top-8 right-8 text-xs font-mono tracking-[0.2em] hidden lg:block is-anim anim-microlabel ${invert ? 'text-current' : 'text-white'}`} style={{ color }}>{counter}</div>
     )}
 
-    <div className={`absolute bottom-8 left-12 text-xs font-mono tracking-[0.2em] uppercase -rotate-90 origin-left hidden md:block is-anim anim-microlabel ${invert ? 'text-current' : 'text-white'}`}>BIRRIFICIO ARTIGIANALE</div>
-  </>
+    <div className={`absolute bottom-8 left-12 text-xs font-mono tracking-[0.2em] uppercase -rotate-90 origin-left hidden lg:block is-anim anim-microlabel ${invert ? 'text-current' : 'text-white'}`}>BIRRIFICIO ARTIGIANALE</div>
+  </div>
 );
 
 export default function OurBeers() {
   const containerRef = useRef<HTMLElement>(null);
   const [activeScene, setActiveScene] = useState(0);
+  const { reduced } = useIntro();
 
   const scrollToScene = (sceneIndex: number) => {
     if (!containerRef.current) return;
@@ -72,7 +77,7 @@ export default function OurBeers() {
     }
     const targetScene = containerRef.current.querySelector(`[data-scene="${sceneIndex}"]`);
     if (targetScene) {
-      targetScene.scrollIntoView({ behavior: 'smooth' });
+      targetScene.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
     }
   };
 
@@ -90,6 +95,15 @@ export default function OurBeers() {
   useEffect(() => {
     if (!containerRef.current) return;
     const section = containerRef.current;
+
+    if (reduced) {
+      const scenes = section.querySelectorAll('.beer-scene') as NodeListOf<HTMLElement>;
+      scenes.forEach((s) => {
+        s.setAttribute('data-in', 'true');
+        s.style.setProperty('--p', '0.5');
+      });
+      return;
+    }
     
     // ENGINE A - ENTRANCE
     const observer = new IntersectionObserver(
@@ -155,7 +169,7 @@ export default function OurBeers() {
       sectionObs.disconnect();
       cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [reduced]);
 
   let bgColor = '#0A0A0A'; // Scene 0
   if (activeScene === 1) bgColor = '#0E0E0E'; // Scene 1
@@ -178,7 +192,7 @@ export default function OurBeers() {
     .s-card-text { font-size: clamp(13px, 1.45vh, 15px); }
     .s-card-text-sm { font-size: clamp(11px, 1.2vh, 13px); }
     
-    @media (max-width: 767px) {
+    @media (max-width: 1023px) {
       :root {
         --parallax-mult: 0;
         --translate-mult: 0.5;
@@ -212,9 +226,9 @@ export default function OurBeers() {
       position: relative;
       height: 260vh;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 1023px) {
       .rot-wrap {
-        height: 200vh;
+        height: 190vh;
       }
     }
     .rot-stage {
@@ -283,15 +297,43 @@ export default function OurBeers() {
       --p-dis: clamp(0, (var(--p) - 0.82) / 0.12, 1);
     }
     
-    @media (max-width: 767px) {
+    @media (max-width: 1023px) {
+      .scene-wrap {
+        min-height: 0 !important;
+        height: auto !important;
+      }
+      .scene-stage {
+        position: relative !important;
+        top: auto !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .scene-inner {
+        padding-top: 96px !important;
+        padding-bottom: 84px !important;
+        min-height: 0 !important;
+        justify-content: flex-start !important;
+      }
       [data-scene="2"], [data-scene="3"], [data-scene="4"] {
-        --p-haze: clamp(0, var(--p) / 0.05, 1);
-        --p-mat: clamp(0, (var(--p) - 0.05) / 0.15, 1);
-        --p-name-in: clamp(0, (var(--p) - 0.15) / 0.06, 1);
-        --p-style-in: clamp(0, (var(--p) - 0.18) / 0.06, 1);
-        --p-spec-in: clamp(0, (var(--p) - 0.20) / 0.06, 1);
-        --p-name-dis: clamp(0, (var(--p) - 0.85) / 0.06, 1);
-        --p-dis: clamp(0, (var(--p) - 0.90) / 0.06, 1);
+        --p-haze: 1 !important;
+        --p-mat: 1 !important;
+        --p-name-in: 1 !important;
+        --p-style-in: 1 !important;
+        --p-spec-in: 1 !important;
+        --p-name-dis: 0 !important;
+        --p-dis: 0 !important;
+      }
+      .beer-scene[data-scene="2"],
+      .beer-scene[data-scene="3"],
+      .beer-scene[data-scene="4"] {
+        --b-opacity: 1 !important;
+        --b-y: 0px !important;
+        --b-z-val: 0px !important;
+        --b-ry-val: 0deg !important;
+        --b-rz: 0deg !important;
+        --b-s: 1 !important;
+        --b-blur-val: 0px !important;
       }
     }
     
@@ -321,18 +363,18 @@ export default function OurBeers() {
       --b-blur-val: calc(70px * (1 - var(--p-entry-eased)) + 80px * var(--p-exit));
     }
 
-    @media (max-width: 767px) {
+    @media (max-width: 1023px) {
       .beer-scene {
-        --b-z-val: calc(-450px * (1 - var(--p-entry-eased)) + 260px * var(--p-exit));
+        --b-z-val: 0px;
         --b-ry-val: 0deg;
-        --b-blur-val: calc(35px * (1 - var(--p-entry-eased)) + 40px * var(--p-exit));
+        --b-blur-val: 0px;
       }
       .bottle-sheen { display: none !important; }
       
       /* Part A - Lineup */
-      .s1-title-block { margin-bottom: clamp(16px, 3vh, 32px) !important; }
+      .s1-title-block { margin-bottom: clamp(12px, 2.5vh, 28px) !important; }
       .s1-lineup-row {
-        height: clamp(320px, 48vh, 460px) !important;
+        height: clamp(290px, 44vh, 440px) !important;
         align-items: flex-end !important;
         gap: clamp(4px, 1.5vw, 14px) !important;
       }
@@ -342,8 +384,8 @@ export default function OurBeers() {
         width: auto !important;
         object-fit: contain !important;
       }
-      .s1-bottle-wrap:nth-child(2) img { transform: scale(1.08) translateY(12px); }
-      .s1-bottle-wrap:nth-child(1) img, .s1-bottle-wrap:nth-child(3) img { transform: translateY(-8px); }
+      .s1-bottle-wrap:nth-child(2) img { transform: scale(1.08) translateY(10px); }
+      .s1-bottle-wrap:nth-child(1) img, .s1-bottle-wrap:nth-child(3) img { transform: translateY(-6px); }
       .s1-glow { filter: blur(40px) !important; }
 
       /* Part B - Single Beer Band */
@@ -356,7 +398,7 @@ export default function OurBeers() {
         justify-content: center !important;
         padding-top: 0 !important;
         pointer-events: auto !important;
-        height: clamp(340px, 50vh, 480px) !important;
+        height: clamp(250px, 38vh, 380px) !important;
         width: 100% !important;
         margin: clamp(4px, 1vh, 12px) 0 !important;
         flex: none !important;
@@ -401,7 +443,7 @@ export default function OurBeers() {
         perspective: none !important;
       }
       
-      /* Card backgrounds on mobile */
+      /* Card backgrounds on mobile/tablet */
       .s-single-spec-enter {
         background: rgba(10, 10, 10, 0.72) !important;
         backdrop-filter: none !important;
@@ -454,7 +496,7 @@ export default function OurBeers() {
     }
     
     .s-single-name {
-      opacity: calc(0.25 + var(--p-name-in) * 0.75 - var(--p-name-dis));
+      opacity: calc(var(--p-name-in) - var(--p-name-dis));
     }
     
     .s-single-style-enter { opacity: calc(var(--p-style-in) - var(--p-name-dis)); }
@@ -551,6 +593,123 @@ export default function OurBeers() {
     .beer-scene:not([data-in="true"]) * {
       animation-play-state: paused !important;
     }
+
+    /* Fit cleanly inside 640px desktop viewports or allow internal scroll */
+    @media (min-width: 1024px) and (max-height: 760px) {
+      .s1-inner {
+        padding-top: 84px !important;
+        padding-bottom: 16px !important;
+      }
+      .scene-inner {
+        padding-top: 72px !important;
+        padding-bottom: 16px !important;
+      }
+      .s-card-pad {
+        padding: 8px 12px !important;
+      }
+      .s-card-gap {
+        gap: 6px !important;
+      }
+      .s-card-text {
+        font-size: 12.5px !important;
+        line-height: 1.32 !important;
+      }
+      .s-card-text-sm {
+        font-size: 11px !important;
+        padding: 2px 8px !important;
+      }
+      .s-single-bottle {
+        max-height: calc(100dvh - 108px) !important;
+      }
+    }
+
+    /* Full reduced-motion support */
+    @media (prefers-reduced-motion: reduce) {
+      .rot-wrap {
+        height: auto !important;
+        min-height: 100dvh !important;
+      }
+      .rot-stage {
+        position: relative !important;
+        height: auto !important;
+        min-height: 100dvh !important;
+      }
+      .scene-wrap {
+        min-height: 100dvh !important;
+      }
+      .scene-stage {
+        position: relative !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+      .beer-scene {
+        --p: 0.5 !important;
+        --p-haze: 1 !important;
+        --p-mat: 1 !important;
+        --p-name-in: 1 !important;
+        --p-style-in: 1 !important;
+        --p-spec-in: 1 !important;
+        --p-name-dis: 0 !important;
+        --p-dis: 0 !important;
+        --b-opacity: 1 !important;
+      }
+      .beer-scene *,
+      .blur-edge-char,
+      .s0-wave-char,
+      .anim-microlabel,
+      .anim-bracket,
+      .s-bottle-outer,
+      .s-bottle-inner,
+      .s-single-bottle,
+      .s-single-name,
+      .s-single-style-enter,
+      .s-single-spec-enter,
+      .s-single-hairline-enter,
+      .s-single-glow,
+      .s5-headline,
+      .s5-watermark,
+      .s5-col,
+      .s5-bottle,
+      .s5-glow,
+      .s6-grid,
+      .s6-wash,
+      .s6-light-bar,
+      .s6-bloom-flash,
+      .s6-rings,
+      .s6-ring-radar,
+      .s6-ring-sweep,
+      .s6-claim-line,
+      .s6-dot,
+      .s6-cta {
+        animation: none !important;
+        transition: none !important;
+        filter: none !important;
+        clip-path: none !important;
+      }
+      .s0-wave-char,
+      .blur-edge-char,
+      .s-single-name,
+      .s-single-style-enter,
+      .s-single-spec-enter,
+      .s5-headline,
+      .s5-col,
+      .s5-bottle,
+      .s6-wash,
+      .s6-cta {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .s-bottle-outer {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .s-single-hairline-enter,
+      .s6-claim-line,
+      .s6-dot,
+      [data-scene="1"] .s1-pill {
+        transform: scale(1) !important;
+      }
+    }
   `;
 
   return (
@@ -589,27 +748,30 @@ export default function OurBeers() {
             {/* Text (Order 2 on mobile, Order 2 on desktop) */}
             <div className="flex-1 flex justify-center md:justify-start order-2 md:order-2 text-center md:text-left">
               <h2 className="text-[clamp(2.4rem,7vw,7.5rem)] font-bold tracking-tighter leading-[0.85] text-white">
-                <span className="block s0-line1 whitespace-nowrap">
-                  {"BIRRA".split('').map((char, i) => (
-                    <span
-                      key={i}
-                      className="s0-wave-char inline-block"
-                      style={{ '--i': i, '--line-delay': '0' } as React.CSSProperties}
-                    >
-                      {char}
-                    </span>
-                  ))}
-                </span>
-                <span className="block s0-line2 font-light italic s0-accent whitespace-nowrap">
-                  {"ARTIGIANALE".split('').map((char, i) => (
-                    <span
-                      key={i}
-                      className="s0-wave-char inline-block"
-                      style={{ '--i': i, '--line-delay': '0.06' } as React.CSSProperties}
-                    >
-                      {char}
-                    </span>
-                  ))}
+                <span className="sr-only">Birra Artigianale</span>
+                <span aria-hidden="true">
+                  <span className="block s0-line1 whitespace-nowrap">
+                    {"BIRRA".split('').map((char, i) => (
+                      <span
+                        key={i}
+                        className="s0-wave-char inline-block"
+                        style={{ '--i': i, '--line-delay': '0' } as React.CSSProperties}
+                      >
+                        {char}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="block s0-line2 font-light italic s0-accent whitespace-nowrap">
+                    {"ARTIGIANALE".split('').map((char, i) => (
+                      <span
+                        key={i}
+                        className="s0-wave-char inline-block"
+                        style={{ '--i': i, '--line-delay': '0.06' } as React.CSSProperties}
+                      >
+                        {char}
+                      </span>
+                    ))}
+                  </span>
                 </span>
               </h2>
             </div>
@@ -618,10 +780,10 @@ export default function OurBeers() {
       </section>
 
       {/* SCENE 1: LINEUP */}
-      <section className="beer-scene relative min-h-[100dvh] h-[100dvh] w-full snap-start flex flex-col items-center justify-between overflow-hidden text-white" data-scene="1">
+      <section className="beer-scene relative min-h-[100dvh] w-full snap-start flex flex-col items-center justify-between overflow-x-hidden text-white" data-scene="1">
         <MicroLabels counter="03" color="#D4A24E" isScene1 />
         <div 
-          className="relative w-full max-w-7xl mx-auto flex flex-col items-center justify-between h-full px-6 pt-[160px] md:pt-[210px] pb-6"
+          className="s1-inner relative w-full max-w-7xl mx-auto flex flex-col items-center justify-between min-h-[100dvh] px-4 sm:px-6 pt-28 md:pt-36 pb-20 md:pb-10"
         >
           {/* TITLE BLOCK ABOVE */}
           <div className="text-center flex flex-col items-center s1-title-block shrink-0 z-30 mb-4">
@@ -631,27 +793,38 @@ export default function OurBeers() {
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter text-white drop-shadow-lg uppercase">
               ESPLORA LA GAMMA
             </h2>
-            <div className="flex gap-2 justify-center mt-3 h-[3px] w-32">
+            <div aria-hidden="true" className="flex gap-2 justify-center mt-3 h-[3px] w-32">
                {BEERS.map((b,i) => <div key={i} className={`flex-1 is-anim s1-pill delay-${i}`} style={{backgroundColor: b.color}}/>)}
             </div>
           </div>
 
           {/* BOTTLES LOWERED TO THE BOTTOM LIMIT */}
-          <div className="flex flex-row justify-center gap-4 md:gap-14 lg:gap-20 w-full max-w-4xl md:max-w-6xl relative flex-1 min-h-0 items-end pb-2 s1-lineup-row z-10">
+          <div className="flex flex-row justify-center gap-3 md:gap-14 lg:gap-20 w-full max-w-4xl md:max-w-6xl relative flex-1 min-h-0 items-end pb-2 s1-lineup-row z-10">
             {BEERS.map((b, i) => (
               <button 
                 key={b.name} 
                 type="button"
                 onClick={() => scrollToScene(i + 2)}
-                aria-label={`Visualizza dettagli della birra ${b.name}, stile ${b.style}`}
                 className="flex-1 flex flex-col items-center h-full max-h-[48vh] md:max-h-[52vh] relative s1-bottle-wrap justify-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] rounded-2xl cursor-pointer transition-transform hover:-translate-y-2 text-left" 
                 style={{ background: 'none' }}
               >
+                <span className="sr-only">Visualizza dettagli di {b.name} — </span>
                 <div className="relative flex-1 flex items-end justify-center mb-2 md:mb-3 w-full min-h-0" style={{ background: 'none' }}>
-                  <div className={`absolute inset-0 rounded-full is-anim s1-glow delay-${i}`} style={{ background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)`, filter: 'blur(35px)', opacity: 0.35 }} />
-                  <img src={b.image} alt={`Bottiglia da 330 ml di ${b.name}, birra artigianale ${b.style} del birrificio Hop Storm di Roma`} decoding="async" className={`relative h-full max-h-[38vh] md:max-h-[44vh] w-auto object-contain is-anim s1-bottle delay-${i}`} style={{ background: 'none' }} />
+                  <div aria-hidden="true" className={`absolute inset-0 rounded-full is-anim s1-glow delay-${i}`} style={{ background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)`, filter: 'blur(35px)', opacity: 0.35 }} />
+                  <img
+                    src={cloudinaryUrl(b.image, { width: 480, crop: 'limit' })}
+                    srcSet={cloudinarySrcSet(b.image, [320, 480, 640], { crop: 'limit' })}
+                    sizes="(max-width: 768px) 30vw, 280px"
+                    width={480}
+                    height={853}
+                    alt={`Bottiglia da 330 ml di ${b.name}, birra artigianale ${b.style} del birrificio Hop Storm di Roma`}
+                    loading="lazy"
+                    decoding="async"
+                    className={`relative h-full max-h-[38vh] md:max-h-[44vh] w-auto object-contain is-anim s1-bottle delay-${i}`}
+                    style={{ background: 'none' }}
+                  />
                 </div>
-                <div className="text-xs font-mono uppercase tracking-[0.2em] font-semibold text-center shrink-0" style={{ color: b.color }}>{b.style}</div>
+                <div className="text-xs font-mono uppercase tracking-[0.2em] font-semibold text-center shrink-0" style={{ color: b.textColor || b.color }}>{b.style}</div>
                 <div className="mt-1 shrink-0 w-full text-center">
                   <AllergenBadge beer={b} variant="compact" className="text-center text-xs" />
                 </div>
@@ -664,17 +837,18 @@ export default function OurBeers() {
       {/* SCENES 2, 3, 4: SINGOLE BIRRE (Force Sync) */}
       {BEERS.map((b, i) => {
         const sceneIdx = i + 2;
+        const accentColor = b.textColor || b.color;
         return (
           <section key={b.name} className="beer-scene scene-wrap relative min-h-[200vh] h-auto lg:min-h-[200vh] w-full snap-start z-10" data-scene={sceneIdx.toString()}>
-            <div className="scene-stage sticky top-0 min-h-[100dvh] h-auto w-full overflow-hidden text-white" style={{ perspective: "1400px" }}>
+            <div className="scene-stage sticky top-0 min-h-[100dvh] h-auto lg:h-[100dvh] lg:max-h-[100dvh] lg:overflow-y-auto overflow-x-hidden w-full text-white" style={{ perspective: "1400px" }}>
             
             {/* AMBIENT GLOW MOBILE ONLY - Colore diffuso sotto le scritte */}
-            <div className="absolute inset-0 z-0 pointer-events-none block lg:hidden" style={{ background: `radial-gradient(130% 70% at 50% 38%, color-mix(in srgb, ${b.color} 26%, transparent) 0%, color-mix(in srgb, ${b.color} 11%, transparent) 40%, transparent 74%)` }} />
+            <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none block lg:hidden" style={{ background: `radial-gradient(130% 70% at 50% 38%, color-mix(in srgb, ${b.color} 26%, transparent) 0%, color-mix(in srgb, ${b.color} 11%, transparent) 40%, transparent 74%)` }} />
 
             <MicroLabels counter={`0${i+1}/03`} />
             
-            <div className="relative w-full max-w-7xl mx-auto min-h-[100dvh] flex flex-col justify-center px-4 lg:px-6"
-                 style={{ paddingTop: 'clamp(96px, 11vh, 118px)', paddingBottom: '28px', zIndex: 0 }}>
+            <div className="scene-inner relative w-full max-w-7xl mx-auto min-h-[100dvh] flex flex-col justify-center px-4 lg:px-6"
+                 style={{ paddingTop: 'clamp(76px, 9.5vh, 108px)', paddingBottom: '20px', zIndex: 0 }}>
               
               <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8 xl:gap-14 lg:items-center lg:justify-center w-full gap-[clamp(10px,1.6vh,16px)] pb-8 lg:pb-0 relative z-0">
                 
@@ -684,30 +858,30 @@ export default function OurBeers() {
                     <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tighter leading-[0.9] mb-1 lg:mb-1.5">
                       {b.name}
                     </h3>
-                    <div className="text-lg lg:text-xl xl:text-2xl font-bold tracking-widest uppercase mb-1 lg:mb-2 s-single-style-enter" style={{ color: b.color }}>{b.style}</div>
+                    <div className="text-lg lg:text-xl xl:text-2xl font-bold tracking-widest uppercase mb-1 lg:mb-2 s-single-style-enter" style={{ color: accentColor }}>{b.style}</div>
                   </div>
                   
                   {b && (
                     <div className="flex flex-col s-card-gap shrink-0 min-h-0 order-3 lg:order-none w-full relative z-20">
                       <div className="bg-white/5 s-card-pad rounded-2xl border border-white/10 backdrop-blur-md s-single-spec-enter">
-                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5 opacity-85" style={{ color: b.color }}>Stile</div>
-                        <p className="font-medium leading-relaxed opacity-90 s-card-text">{b.styleDescription}</p>
+                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: accentColor }}>Stile</div>
+                        <p className="font-medium leading-relaxed text-white/90 s-card-text">{b.styleDescription}</p>
                       </div>
                       
                       <div className="bg-white/5 s-card-pad rounded-2xl border border-white/10 backdrop-blur-md s-single-spec-enter" style={{ transitionDelay: 'calc(90ms * var(--anim-speed))' }}>
-                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5 opacity-85" style={{ color: b.color }}>Luppoli</div>
+                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: accentColor }}>Luppoli</div>
                         <div className="flex flex-col gap-2">
                           {b.hops.map(l => (
                             <div key={l.name}>
                               <div className="font-bold mb-0.5 s-card-text text-white">{l.name}</div>
-                              <div className="opacity-80 leading-relaxed s-card-text">{l.desc}</div>
+                              <div className="text-white/85 leading-relaxed s-card-text">{l.desc}</div>
                             </div>
                           ))}
                         </div>
                       </div>
 
                       <div className="bg-white/5 text-white s-card-pad rounded-2xl border border-white/10 backdrop-blur-md s-single-spec-enter shrink-0" style={{ transitionDelay: 'calc(140ms * var(--anim-speed))' }}>
-                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5 opacity-85" style={{ color: b.color }}>Abbinamenti</div>
+                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: accentColor }}>Abbinamenti</div>
                         <div className="flex flex-wrap gap-1.5">
                           {b.foodPairings.map(a => (
                             <span key={a} className="px-2.5 py-1 bg-white/10 rounded-full font-bold uppercase tracking-wider s-card-text-sm">
@@ -721,26 +895,50 @@ export default function OurBeers() {
                 </div>
 
                 {/* Center Column - Bottle */}
-                <div className="s-center-col order-2 lg:order-none flex flex-1 justify-center relative z-20 w-full min-h-0 h-full items-center overflow-visible" style={{ '--bottle-color': b.color, background: 'none' } as any}>
+                <div className="s-center-col order-2 lg:order-none flex flex-1 justify-center relative z-20 w-full min-h-0 h-full items-center overflow-visible" style={{ '--bottle-color': b.color, background: 'none' } as React.CSSProperties}>
                   
                   {/* Keep the background haze */}
-                  <div className="s-single-glow absolute inset-0 rounded-full blur-[50px] lg:blur-[80px] w-[60%] left-[20%] top-[20%] aspect-square opacity-30" style={{ background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)` }} />
+                  <div aria-hidden="true" className="s-single-glow absolute inset-0 rounded-full blur-[50px] lg:blur-[80px] w-[60%] left-[20%] top-[20%] aspect-square opacity-30" style={{ background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)` }} />
 
                   {/* Contact Shadow */}
-                  <div className="s-contact-shadow" />
+                  <div aria-hidden="true" className="s-contact-shadow" />
 
                   {/* OUTER scroll-driven wrapper */}
                   <div className="s-bottle-outer flex justify-center items-center relative w-full h-full" style={{ background: 'none' }}>
                     
                     {/* INNER keyframe wrapper */}
                     <div className="s-bottle-inner flex justify-center items-center relative w-full h-full" style={{ background: 'none' }}>
-                      <img src={b.image || b.img} alt={`${b.name}, birra artigianale ${b.style} del birrificio Hop Storm di Roma, bottiglia 330 ml`} decoding="async" className="s-single-bottle relative z-10" style={{ maxHeight: 'calc(100dvh - var(--header-h, 84px) - 140px)', width: 'auto', objectFit: 'contain', pointerEvents: 'auto', background: 'none' }} />
+                      <img
+                        src={cloudinaryUrl(b.image || b.img || '', { width: 800, crop: 'limit' })}
+                        srcSet={cloudinarySrcSet(b.image || b.img || '', [480, 800, 1080], { crop: 'limit' })}
+                        sizes="(max-width: 768px) 75vw, 480px"
+                        width={800}
+                        height={1422}
+                        alt={`${b.name}, birra artigianale ${b.style} del birrificio Hop Storm di Roma, bottiglia 330 ml`}
+                        loading="lazy"
+                        decoding="async"
+                        className="s-single-bottle relative z-10"
+                        style={{ maxHeight: 'calc(100dvh - var(--header-h, 84px) - 140px)', width: 'auto', objectFit: 'contain', pointerEvents: 'auto', background: 'none' }}
+                      />
                     </div>
 
                   </div>
                   
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-8 -rotate-90 origin-center font-black tracking-tighter opacity-20 pointer-events-none hidden lg:block s-vert-style whitespace-nowrap" style={{ color: b.color }}>
-                    {b.style}
+                  <div aria-hidden="true" className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-8 -rotate-90 origin-center opacity-20 pointer-events-none hidden lg:block select-none">
+                    <svg width="260" height="64" viewBox="0 0 260 64" aria-hidden="true" className="overflow-visible">
+                      <text
+                        x="130"
+                        y="46"
+                        textAnchor="middle"
+                        fill={b.color}
+                        fontFamily="Inter, system-ui, -apple-system, sans-serif"
+                        fontSize="48"
+                        fontWeight="900"
+                        letterSpacing="-2"
+                      >
+                        {b.style}
+                      </text>
+                    </svg>
                   </div>
 
                 </div>
@@ -750,25 +948,25 @@ export default function OurBeers() {
                   {b && (
                     <div className="flex flex-col s-card-gap shrink-0 min-h-0 order-4 lg:order-none w-full relative z-20">
                       <div className="bg-white/5 s-card-pad rounded-2xl border border-white/10 backdrop-blur-md s-single-spec-enter shrink-0">
-                        <div className="text-xs font-bold uppercase tracking-widest mb-2 opacity-85" style={{ color: b.color }}>Profilo Tecnico</div>
+                        <div className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: accentColor }}>Profilo Tecnico</div>
                         <div className="flex flex-col gap-2">
                           <div className="grid grid-cols-[1fr_2.5fr] gap-2 items-start">
-                             <span className="text-xs font-bold uppercase opacity-75 tracking-wider mt-0.5">Aspetto</span>
-                             <span className="font-medium leading-relaxed opacity-95 s-card-text">{b.appearance}</span>
+                             <span className="text-xs font-bold uppercase text-white/80 tracking-wider mt-0.5">Aspetto</span>
+                             <span className="font-medium leading-relaxed text-white/95 s-card-text">{b.appearance}</span>
                           </div>
                           <div className="grid grid-cols-[1fr_2.5fr] gap-2 items-start">
-                             <span className="text-xs font-bold uppercase opacity-75 tracking-wider mt-0.5">Aroma</span>
-                             <span className="font-medium leading-relaxed opacity-95 s-card-text">{b.aroma}</span>
+                             <span className="text-xs font-bold uppercase text-white/80 tracking-wider mt-0.5">Aroma</span>
+                             <span className="font-medium leading-relaxed text-white/95 s-card-text">{b.aroma}</span>
                           </div>
                           <div className="grid grid-cols-[1fr_2.5fr] gap-2 items-start">
-                             <span className="text-xs font-bold uppercase opacity-75 tracking-wider mt-0.5">Gusto</span>
-                             <span className="font-medium leading-relaxed opacity-95 s-card-text">{b.taste}</span>
+                             <span className="text-xs font-bold uppercase text-white/80 tracking-wider mt-0.5">Gusto</span>
+                             <span className="font-medium leading-relaxed text-white/95 s-card-text">{b.taste}</span>
                           </div>
                           <div className="flex flex-wrap gap-5 lg:gap-6 mt-1 pt-2.5 relative items-start">
-                             <div className="absolute top-0 left-0 w-full h-px bg-white/10 s-single-hairline-enter" />
-                             <div><span className="text-xs font-bold uppercase opacity-75 block tracking-widest mb-0.5">ABV</span><span className="font-bold s-card-text text-white">{formatAbv(b.abv)}</span></div>
-                             <div><span className="text-xs font-bold uppercase opacity-75 block tracking-widest mb-0.5">IBU</span><span className="font-bold s-card-text text-white">{b.ibu}</span></div>
-                             <div><span className="text-xs font-bold uppercase opacity-75 block tracking-widest mb-0.5">Temp</span><span className="font-bold s-card-text text-white">{b.servingTemp}</span></div>
+                             <div aria-hidden="true" className="absolute top-0 left-0 w-full h-px bg-white/10 s-single-hairline-enter" />
+                             <div><span className="text-xs font-bold uppercase text-white/80 block tracking-widest mb-0.5">ABV</span><span className="font-bold s-card-text text-white">{formatAbv(b.abv)}</span></div>
+                             <div><span className="text-xs font-bold uppercase text-white/80 block tracking-widest mb-0.5">IBU</span><span className="font-bold s-card-text text-white">{b.ibu}</span></div>
+                             <div><span className="text-xs font-bold uppercase text-white/80 block tracking-widest mb-0.5">Temp</span><span className="font-bold s-card-text text-white">{b.servingTemp}</span></div>
                              <div className="basis-full w-full pt-2 border-t border-white/10">
                                <AllergenBadge beer={b} variant="full" />
                              </div>
@@ -777,7 +975,7 @@ export default function OurBeers() {
                       </div>
 
                       <div className="bg-white/5 s-card-pad rounded-2xl border border-white/10 backdrop-blur-md s-single-spec-enter shrink-0" style={{ transitionDelay: 'calc(90ms * var(--anim-speed))' }}>
-                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5 opacity-85" style={{ color: b.color }}>Profilo Sensoriale</div>
+                        <div className="text-xs font-bold uppercase tracking-widest mb-1.5" style={{ color: accentColor }}>Profilo Sensoriale</div>
                         <div className="flex flex-wrap gap-1.5">
                           {b.sensoryNotes.map(s => (
                             <span key={s} className="px-2.5 py-1 bg-white/10 rounded-full font-medium s-card-text-sm border border-white/5">
@@ -788,7 +986,7 @@ export default function OurBeers() {
 
                         {b.ingredients && (
                           <div className="mt-2.5 pt-2.5 border-t border-white/10">
-                            <span className="text-xs font-bold uppercase tracking-widest opacity-75 block mb-1" style={{ color: b.color }}>Ingredienti</span>
+                            <span className="text-xs font-bold uppercase tracking-widest block mb-1" style={{ color: accentColor }}>Ingredienti</span>
                             <p className="text-white/90 leading-relaxed s-card-text font-sans">
                               {b.ingredients}
                             </p>
@@ -797,18 +995,18 @@ export default function OurBeers() {
                       </div>
 
                       {/* Navigation between beers in the gallery */}
-                      <nav aria-label="Navigazione galleria birre" className="flex items-center justify-between gap-2 pt-2 z-20">
+                      <nav aria-label={`Navigazione galleria ${b.name}`} className="flex items-center justify-between gap-1.5 sm:gap-2 pt-2 z-20">
                         <button
                           type="button"
                           onClick={() => scrollToScene(i === 0 ? 4 : sceneIdx - 1)}
                           aria-label={`Vai alla birra precedente: ${BEERS[i === 0 ? 2 : i - 1].name}`}
-                          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-white/20 text-white/90 hover:text-white hover:border-[#D4A24E] hover:bg-white/5 transition-all text-xs font-mono uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1 px-2.5 sm:px-4 py-2 rounded-full border border-white/20 text-white/90 hover:text-white hover:border-[#D4A24E] hover:bg-white/5 transition-all text-[11px] sm:text-xs font-mono uppercase tracking-wider whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
                         >
-                          <ChevronLeft size={16} aria-hidden="true" />
+                          <ChevronLeft size={15} aria-hidden="true" className="shrink-0" />
                           <span>{BEERS[i === 0 ? 2 : i - 1].name}</span>
                         </button>
                         
-                        <div className="flex items-center">
+                        <div className="flex items-center shrink-0">
                           {BEERS.map((beerItem, bIdx) => (
                             <button
                               key={beerItem.name}
@@ -816,7 +1014,7 @@ export default function OurBeers() {
                               onClick={() => scrollToScene(bIdx + 2)}
                               aria-label={`Visualizza scheda della birra ${beerItem.name}`}
                               aria-current={bIdx === i ? 'true' : undefined}
-                              className="min-w-[44px] min-h-[44px] p-4 flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] group"
+                              className="min-w-[44px] min-h-[44px] p-2.5 flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] group"
                             >
                               <span
                                 className={`w-3 h-3 rounded-full transition-all block ${
@@ -832,10 +1030,10 @@ export default function OurBeers() {
                           type="button"
                           onClick={() => scrollToScene(i === 2 ? 2 : sceneIdx + 1)}
                           aria-label={`Vai alla birra successiva: ${BEERS[i === 2 ? 0 : i + 1].name}`}
-                          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-white/20 text-white/90 hover:text-white hover:border-[#D4A24E] hover:bg-white/5 transition-all text-xs font-mono uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1 px-2.5 sm:px-4 py-2 rounded-full border border-white/20 text-white/90 hover:text-white hover:border-[#D4A24E] hover:bg-white/5 transition-all text-[11px] sm:text-xs font-mono uppercase tracking-wider whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E]"
                         >
                           <span>{BEERS[i === 2 ? 0 : i + 1].name}</span>
-                          <ChevronRight size={16} aria-hidden="true" />
+                          <ChevronRight size={15} aria-hidden="true" className="shrink-0" />
                         </button>
                       </nav>
                     </div>
@@ -852,11 +1050,11 @@ export default function OurBeers() {
       <section className="beer-scene relative min-h-[100dvh] w-full snap-start overflow-hidden text-white" data-scene="5">
         <CornerBrackets />
         <MicroLabels counter="06/07" />
-        <div className="absolute inset-0 flex items-center justify-center font-bold text-[clamp(15rem,40vw,30rem)] text-white pointer-events-none is-anim s5-watermark">
+        <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-bold text-[clamp(15rem,40vw,30rem)] text-white pointer-events-none is-anim s5-watermark">
           03
         </div>
         
-        <div className="relative w-full h-full flex flex-col items-center justify-center px-4 pt-12 md:pt-20">
+        <div className="relative w-full h-full flex flex-col items-center justify-center px-4 pt-20 pb-20 md:pt-24 md:pb-12">
           <h2 className="text-[clamp(2.5rem,6vw,5rem)] md:text-7xl font-bold tracking-tighter mb-8 md:mb-16 z-20 is-anim s5-headline">
             SCEGLI LA TUA
           </h2>
@@ -866,14 +1064,25 @@ export default function OurBeers() {
                 key={b.name} 
                 type="button"
                 onClick={() => scrollToScene(i + 2)}
-                aria-label={`Visualizza scheda dettagliata della birra ${b.name}, stile ${b.style}`}
                 className="group flex-1 flex flex-col items-center h-full relative cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A24E] rounded-2xl text-left"
               >
-                <div className={`absolute bottom-[20%] w-[30%] h-full bg-gradient-to-t from-current to-transparent is-anim s5-col`} style={{ color: b.color, transitionDelay: `calc(${i * 160}ms * var(--anim-speed))` }} />
+                <span className="sr-only">Visualizza scheda dettagliata di </span>
+                <div aria-hidden="true" className={`absolute bottom-[20%] w-[30%] h-full bg-gradient-to-t from-current to-transparent is-anim s5-col`} style={{ color: b.color, transitionDelay: `calc(${i * 160}ms * var(--anim-speed))` }} />
                 
                 <div className="relative flex-1 flex items-end justify-center mb-4 md:mb-6 w-full min-h-0 transition-transform md:group-hover:-translate-y-2" style={{ transitionDuration: 'calc(300ms * var(--anim-speed))', background: 'none' }}>
-                  <div className={`absolute inset-0 rounded-full transition-all is-anim s5-glow s5-bottle`} style={{ background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)`, filter: 'blur(35px)', transitionDelay: `calc(${800 + i * 160}ms * var(--anim-speed))`, transitionDuration: 'calc(300ms * var(--anim-speed))' }} />
-                  <img src={b.image} alt={`Bottiglia da 330 ml di ${b.name}, birra artigianale ${b.style} del birrificio Hop Storm di Roma`} decoding="async" className={`relative h-full w-auto object-contain is-anim s5-bottle`} style={{ transitionDelay: `calc(${800 + i * 160}ms * var(--anim-speed))`, background: 'none' }} />
+                  <div aria-hidden="true" className={`absolute inset-0 rounded-full transition-all is-anim s5-glow s5-bottle`} style={{ background: `radial-gradient(circle, ${b.color} 0%, transparent 70%)`, filter: 'blur(35px)', transitionDelay: `calc(${800 + i * 160}ms * var(--anim-speed))`, transitionDuration: 'calc(300ms * var(--anim-speed))' }} />
+                  <img
+                    src={cloudinaryUrl(b.image, { width: 480, crop: 'limit' })}
+                    srcSet={cloudinarySrcSet(b.image, [320, 480, 640], { crop: 'limit' })}
+                    sizes="(max-width: 768px) 30vw, 320px"
+                    width={480}
+                    height={853}
+                    alt={`Bottiglia da 330 ml di ${b.name}, birra artigianale ${b.style} del birrificio Hop Storm di Roma`}
+                    loading="lazy"
+                    decoding="async"
+                    className={`relative h-full w-auto object-contain is-anim s5-bottle`}
+                    style={{ transitionDelay: `calc(${800 + i * 160}ms * var(--anim-speed))`, background: 'none' }}
+                  />
                 </div>
                 
                 <div className={`text-center is-anim s5-headline`} style={{ transitionDelay: `calc(${800 + i * 160}ms * var(--anim-speed))` }}>
@@ -881,7 +1090,7 @@ export default function OurBeers() {
                   <div className="mt-1">
                     <AllergenBadge beer={b} variant="compact" className="text-center text-xs" />
                   </div>
-                  <div className="text-xs font-mono uppercase tracking-[0.2em] mt-1 md:mt-2 opacity-70" style={{ color: b.color }}>{b.style}</div>
+                  <div className="text-xs font-mono uppercase tracking-[0.2em] mt-1 md:mt-2 font-semibold" style={{ color: b.textColor || b.color }}>{b.style}</div>
                 </div>
               </button>
             ))}
@@ -891,30 +1100,30 @@ export default function OurBeers() {
 
       {/* SCENE 6: CHIUSURA */}
       <section className="beer-scene relative min-h-[100dvh] w-full snap-start overflow-hidden flex flex-col items-center justify-center text-[#0E0E0E] z-10" data-scene="6">
-        <div className="s6-wash" />
-        {/* We keep s6-grid here if needed, prompt says diagonal grid lines fade in */}
-        <div className="absolute inset-0 s6-grid pointer-events-none" style={{ backgroundImage: 'linear-gradient(45deg, rgba(0,0,0,0.05) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.05) 75%, rgba(0,0,0,0.05)), linear-gradient(45deg, rgba(0,0,0,0.05) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.05) 75%, rgba(0,0,0,0.05))', backgroundSize: '20px 20px', backgroundPosition: '0 0, 10px 10px' }} />
+        <div aria-hidden="true" className="s6-wash" />
+        {/* Diagonal grid backdrop */}
+        <div aria-hidden="true" className="absolute inset-0 s6-grid pointer-events-none" style={{ backgroundImage: 'linear-gradient(45deg, rgba(0,0,0,0.05) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.05) 75%, rgba(0,0,0,0.05)), linear-gradient(45deg, rgba(0,0,0,0.05) 25%, transparent 25%, transparent 75%, rgba(0,0,0,0.05) 75%, rgba(0,0,0,0.05))', backgroundSize: '20px 20px', backgroundPosition: '0 0, 10px 10px' }} />
 
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none -z-10 s6-rings">
+        <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center pointer-events-none -z-10 s6-rings">
            <div className="absolute w-[80vmin] h-[80vmin] border border-[#D4A24E]/30 rounded-full s6-ring-out" />
            <div className="absolute w-[60vmin] h-[60vmin] border border-[#D4A24E]/30 rounded-full s6-ring-in" />
            <div className="absolute w-[60vmin] h-[60vmin] border border-[#D4A24E]/30 rounded-full s6-ring-sweep" />
            <div className="s6-ring-radar" />
         </div>
-        <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#D4A24E] s6-light-bar shadow-[0_0_15px_#D4A24E] hidden lg:block" />
+        <div aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#D4A24E] s6-light-bar shadow-[0_0_15px_#D4A24E] hidden lg:block" />
 
         <div className="text-center relative z-10 flex flex-col items-center">
-          <div className="text-sm md:text-lg font-mono uppercase tracking-[0.3em] mb-4 text-[#D4A24E]">
+          <div className="text-sm md:text-lg font-mono uppercase tracking-[0.3em] mb-4 text-[#7A5618] font-semibold">
             <BlurEdgeText text="ASSAGGIALE" delayOffset={0} />
           </div>
           
           <div className="relative inline-block">
-            <div className="s6-bloom-flash" />
+            <div aria-hidden="true" className="s6-bloom-flash" />
             <h2 className="text-[clamp(4rem,10vw,9rem)] font-bold tracking-tighter leading-none mb-2 text-black relative z-10 flex items-baseline justify-center">
               <BlurEdgeText text="TUTTE" delayOffset={670} color="#000000" />
-              <span className="s6-dot leading-none">.</span>
+              <span className="s6-dot leading-none" aria-hidden="true">.</span>
             </h2>
-            <div className="h-[2px] bg-[#D4A24E] w-full mb-8 s6-claim-line" />
+            <div aria-hidden="true" className="h-[2px] bg-[#D4A24E] w-full mb-8 s6-claim-line" />
           </div>
           
           <div className="s6-cta">

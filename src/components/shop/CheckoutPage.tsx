@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, AlertCircle, Loader2, Lock } from 'lucide-react';
+import { applySeoMeta } from '../../utils/seo';
 
 interface CheckoutFormInstance {
   mount: (selector: string) => void;
@@ -60,6 +61,42 @@ const APPEARANCE = {
   },
 };
 
+const STRIPE_DAHLIA_SRC = 'https://js.stripe.com/dahlia/stripe.js';
+let stripeScriptPromise: Promise<void> | null = null;
+
+function loadStripeDahliaScript(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (typeof window.Stripe === 'function') return Promise.resolve();
+  if (stripeScriptPromise) return stripeScriptPromise;
+
+  stripeScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${STRIPE_DAHLIA_SRC}"]`
+    );
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true });
+      existing.addEventListener(
+        'error',
+        () => reject(new Error('Stripe.js load failed')),
+        { once: true }
+      );
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = STRIPE_DAHLIA_SRC;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      stripeScriptPromise = null;
+      reject(new Error('Stripe.js load failed'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return stripeScriptPromise;
+}
+
 export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,11 +104,12 @@ export default function CheckoutPage() {
   const mountedFormRef = useRef<CheckoutFormInstance | null>(null);
 
   useEffect(() => {
-    document.title = 'Checkout | Shop Hop Storm';
-    const metaRobots = document.querySelector("meta[name='robots']");
-    if (metaRobots) {
-      metaRobots.setAttribute('content', 'noindex');
-    }
+    applySeoMeta({
+      title: 'Checkout | Shop Hop Storm',
+      description: 'Completa il pagamento sicuro su Stripe per il tuo ordine Hop Storm.',
+      canonical: 'https://www.hopstorm.it/checkout',
+      robots: 'noindex, nofollow',
+    });
   }, []);
 
   useEffect(() => {
@@ -86,18 +124,20 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (typeof window.Stripe !== 'function') {
-      setError(
-        'Impossibile caricare Stripe.js dal browser. Ricarica la pagina o verifica la connessione.'
-      );
-      setLoading(false);
-      return;
-    }
-
-    const stripe = window.Stripe(publishableKey);
-
     const initEmbeddedCheckout = async () => {
       try {
+        await loadStripeDahliaScript();
+        if (cancelled) return;
+
+        if (typeof window.Stripe !== 'function') {
+          setError(
+            'Impossibile caricare Stripe.js dal browser. Ricarica la pagina o verifica la connessione.'
+          );
+          setLoading(false);
+          return;
+        }
+
+        const stripe = window.Stripe(publishableKey);
         const clientSecretPromise = fetch('/api/create-checkout-session', {
           method: 'POST',
         }).then(async (response) => {
@@ -185,12 +225,12 @@ export default function CheckoutPage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <a
             href="/carrello"
-            className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#D4A24E] transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-2 text-sm text-white/75 hover:text-[#D4A24E] transition-colors min-h-[44px]"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Torna al Carrello
           </a>
-          <span className="inline-flex items-center gap-1.5 text-xs text-white/55">
+          <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
             <Lock size={14} className="text-[#D4A24E]" aria-hidden="true" />
             Pagamento sicuro con Stripe
           </span>

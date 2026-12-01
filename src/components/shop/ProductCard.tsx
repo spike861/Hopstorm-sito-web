@@ -4,6 +4,7 @@ import { useShop } from '../../context/ShopContext';
 import { formatEuro, isSafeImageUrl } from '../../services/shopApi';
 import type { ShopProduct } from '../../types/shop';
 import { trackEvent } from '../../utils/analytics';
+import { cloudinarySrcSet, cloudinaryUrl } from '../../utils/cloudinary';
 
 interface ProductCardProps {
   product: ShopProduct;
@@ -43,7 +44,11 @@ export default function ProductCard({ product }: ProductCardProps) {
       >
         {hasImage ? (
           <img
-            src={product.foto1}
+            src={cloudinaryUrl(product.foto1, { width: 640 })}
+            srcSet={cloudinarySrcSet(product.foto1, [320, 480, 640, 800])}
+            sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1024px) calc(50vw - 48px), 380px"
+            width={640}
+            height={640}
             alt={product.nome}
             loading="lazy"
             decoding="async"
@@ -70,7 +75,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       <div className="p-6 flex flex-col flex-1">
         {/* Metadata puliti senza pillole */}
-        <div className="flex items-center gap-2 text-xs text-white/60 mb-2 truncate">
+        <div className="flex items-center gap-2 text-xs text-white/70 mb-2 truncate">
           {product.categoria && <span>{product.categoria}</span>}
           {product.categoria && product.formato && (
             <span aria-hidden="true">·</span>
@@ -81,14 +86,14 @@ export default function ProductCard({ product }: ProductCardProps) {
         <h2 className="text-lg font-semibold text-white tracking-tight leading-snug mb-1.5">
           <a
             href={productHref}
-            className="hover:text-[#D4A24E] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
+            className="min-h-[44px] -my-2 inline-flex items-center hover:text-[#D4A24E] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
           >
             {product.nome}
           </a>
         </h2>
 
         {product.descrizione_breve && (
-          <p className="text-sm text-white/60 leading-relaxed line-clamp-2 mb-4">
+          <p className="text-sm text-white/70 leading-relaxed line-clamp-2 mb-4">
             {product.descrizione_breve}
           </p>
         )}
@@ -99,7 +104,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               {formatEuro(product.prezzo)}
             </span>
             {hasDiscount && product.prezzo_barrato !== null && (
-              <span className="text-sm text-white/40 line-through">
+              <span className="text-sm text-white/60 line-through">
                 {formatEuro(product.prezzo_barrato)}
               </span>
             )}

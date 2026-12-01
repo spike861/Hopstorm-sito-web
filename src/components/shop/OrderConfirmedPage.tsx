@@ -10,6 +10,7 @@ import { useShop } from '../../context/ShopContext';
 import { formatEuro, verifyCheckoutSession } from '../../services/shopApi';
 import type { VerifiedOrderSummary } from '../../types/shop';
 import { trackEvent } from '../../utils/analytics';
+import { applySeoMeta } from '../../utils/seo';
 
 export default function OrderConfirmedPage() {
   const { clearCart, settings } = useShop();
@@ -19,11 +20,12 @@ export default function OrderConfirmedPage() {
   const [order, setOrder] = useState<VerifiedOrderSummary | null>(null);
 
   useEffect(() => {
-    document.title = 'Conferma Ordine | Hop Storm';
-    const metaRobots = document.querySelector("meta[name='robots']");
-    if (metaRobots) {
-      metaRobots.setAttribute('content', 'noindex');
-    }
+    applySeoMeta({
+      title: 'Conferma Ordine | Hop Storm',
+      description: 'Verifica dello stato e conferma del tuo ordine effettuato sullo Shop Online Hop Storm.',
+      canonical: 'https://www.hopstorm.it/ordine-confermato',
+      robots: 'noindex, nofollow',
+    });
 
     const params = new URLSearchParams(window.location.search);
     const sessionId = params.get('session_id')?.trim() || '';
@@ -73,7 +75,7 @@ export default function OrderConfirmedPage() {
 
   const whatsappDigits = (settings?.whatsapp || '393491973069').replace(/[^0-9]/g, '');
   const whatsappHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-    'Ciao Hop Storm! Ho effettuato un ordine nello shop online e vorrei verificarne lo stato.'
+    'Ciao Hop Storm, vorrei informazioni per un ordine privato'
   )}`;
 
   return (
@@ -89,7 +91,7 @@ export default function OrderConfirmedPage() {
             <h1 className="text-xl font-bold text-white mb-2">
               Verifica del pagamento in corso...
             </h1>
-            <p className="text-sm text-white/60">
+            <p className="text-sm text-white/75">
               Attendere qualche secondo mentre confermiamo il tuo ordine.
             </p>
           </div>
@@ -160,7 +162,7 @@ export default function OrderConfirmedPage() {
 
                 {order.indirizzo && (
                   <div className="border-t border-white/10 pt-4 text-white/70">
-                    <p className="text-xs uppercase tracking-wider text-white/50 mb-1">
+                    <p className="text-xs uppercase tracking-wider text-white/70 mb-1">
                       Indirizzo di spedizione
                     </p>
                     <p className="text-white">{order.indirizzo}</p>
@@ -205,7 +207,7 @@ export default function OrderConfirmedPage() {
               <a
                 href={whatsappHref}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener"
                 onClick={() =>
                   trackEvent('click_whatsapp', { sezione: 'ordine_confermato' })
                 }

@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { fetchShopProducts } from '../services/shopApi';
+import { trackEvent } from '../utils/analytics';
 import type { CartItem, ShopProduct, ShopSettings } from '../types/shop';
 
 const CART_STORAGE_KEY = 'hopstorm_shop_cart_v1';
@@ -73,10 +74,16 @@ function loadStoredCart(): StoredCartEntry[] {
   }
 }
 
+function isInitialShopRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname;
+  return path === '/shop' || path.startsWith('/shop/') || path === '/carrello';
+}
+
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [settings, setSettings] = useState<ShopSettings | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(isInitialShopRoute);
   const [hasLoaded, setHasLoaded] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const hasLoadedRef = useRef(false);
@@ -189,6 +196,11 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     if (!product.disponibile) return;
     const safeQty = Math.max(1, Math.min(MAX_QTY, Math.floor(qty)));
     setUnavailableRemoved([]);
+    trackEvent('add_to_cart', {
+      currency: 'EUR',
+      value: product.prezzo * safeQty,
+      items: [{ item_id: product.id, item_name: product.nome, price: product.prezzo, quantity: safeQty }],
+    });
     setRawItems((prev) => {
       const idx = prev.findIndex((i) => i.id === product.id);
       if (idx >= 0) {

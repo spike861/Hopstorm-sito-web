@@ -29,7 +29,6 @@ export default function JsonLd() {
           "longitude": 12.503460
         },
         "telephone": "+393491973069",
-        "email": "hopstorm.brewery@yahoo.com",
         "priceRange": "€€",
         "areaServed": {
           "@type": "City",
@@ -156,7 +155,7 @@ export default function JsonLd() {
             "name": "Come si diventa rivenditore o partner Hop Storm?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Hop Storm fornisce birra artigianale a bar, ristoranti e locali di Roma, Fiumicino e Ladispoli. Per diventare partner basta compilare il modulo dedicato nella sezione \"Per i locali\", indicando il locale, la zona e le birre di interesse: il birrificio risponde con disponibilità, formati e condizioni."
+              "text": "Hop Storm fornisce birra artigianale a bar, ristoranti e locali a Roma e provincia, comprese Fiumicino e Ladispoli. Per diventare partner basta compilare il modulo dedicato nella sezione \"Per i locali\", indicando il locale, la zona e le birre di interesse: il birrificio risponde con disponibilità, formati e condizioni."
             }
           },
           {
@@ -172,7 +171,7 @@ export default function JsonLd() {
             "name": "Dove posso comprare le birre Hop Storm a Roma?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Le birre artigianali Hop Storm possono essere acquistate tramite ordine diretto oppure gustate nei locali e pub partner a Roma e provincia."
+              "text": "Le birre artigianali Hop Storm possono essere acquistate tramite ordine diretto oppure gustate nei locali e pub partner a Roma e provincia, comprese Fiumicino e Ladispoli."
             }
           },
           {

@@ -14,6 +14,7 @@ import {
 import { useShop } from '../../context/ShopContext';
 import {
   formatEuro,
+  formatEuroShort,
   formatShopAbv,
   getProductGallery,
   parseProductDescription,
@@ -21,6 +22,8 @@ import {
 import ProductCard from './ProductCard';
 import ShopJsonLd from './ShopJsonLd';
 import { trackEvent } from '../../utils/analytics';
+import { cloudinarySrcSet, cloudinaryUrl } from '../../utils/cloudinary';
+import { applySeoMeta } from '../../utils/seo';
 
 interface ProductDetailPageProps {
   productId: string;
@@ -31,6 +34,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
     products,
     settings,
     loading,
+    hasLoaded,
     error,
     ensureCatalogLoaded,
     reloadCatalog,
@@ -38,6 +42,8 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
     openCart,
     addToCart,
   } = useShop();
+
+  const showLoading = loading || (!hasLoaded && !error);
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
@@ -104,24 +110,21 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
   }, [products, product]);
 
   useEffect(() => {
-    const metaRobots = document.querySelector("meta[name='robots']");
     if (product) {
-      document.title = `${product.nome} | Shop Hop Storm`;
-      const metaDesc = document.querySelector("meta[name='description']");
-      if (metaDesc) {
-        metaDesc.setAttribute(
-          'content',
-          product.descrizione_breve || product.descrizione || `${product.nome} — Birrificio Hop Storm.`
-        );
-      }
-      const linkCan = document.querySelector("link[rel='canonical']");
-      if (linkCan) {
-        linkCan.setAttribute(
-          'href',
-          `https://www.hopstorm.it/shop/${encodeURIComponent(product.id)}`
-        );
-      }
-      if (metaRobots) metaRobots.setAttribute('content', 'index, follow');
+      const canonicalUrl = `https://www.hopstorm.it/shop/${encodeURIComponent(product.id)}`;
+      const ogImage = gallery[0] ? cloudinaryUrl(gallery[0], { width: 1200 }) : undefined;
+      applySeoMeta({
+        title: `${product.nome} | Shop Hop Storm`,
+        description:
+          product.descrizione_breve ||
+          product.descrizione ||
+          `${product.nome} — Birrificio artigianale Hop Storm a Roma.`,
+        canonical: canonicalUrl,
+        robots: 'index, follow',
+        ogType: 'product',
+        ogImage,
+        ogImageAlt: `${product.nome} — Hop Storm`,
+      });
 
       trackEvent('view_item', {
         item_id: product.id,
@@ -130,13 +133,16 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
         price: product.prezzo,
         currency: 'EUR',
       });
-    } else if (!loading && !error && settings?.shop_aperto) {
-      document.title = 'Prodotto non trovato | Hop Storm';
-      if (metaRobots) metaRobots.setAttribute('content', 'noindex');
+    } else if (!showLoading && !error && settings?.shop_aperto) {
+      applySeoMeta({
+        title: 'Prodotto non trovato | Hop Storm',
+        description: 'Il prodotto richiesto non è più disponibile nello Shop Hop Storm.',
+        robots: 'noindex',
+      });
     }
-  }, [product, loading, error, settings]);
+  }, [product, gallery, showLoading, error, settings]);
 
-  const isClosed = !loading && !error && settings !== null && !settings.shop_aperto;
+  const isClosed = !showLoading && !error && settings !== null && !settings.shop_aperto;
 
   const handleAddToCart = () => {
     if (!product || !product.disponibile) return;
@@ -170,7 +176,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
         <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
           <a
             href="/shop"
-            className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#D4A24E] transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-2 text-sm text-white/75 hover:text-[#D4A24E] transition-colors min-h-[44px]"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Torna allo Shop
@@ -179,7 +185,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
           <button
             type="button"
             onClick={openCart}
-            aria-label={`Apri il carrello (${totalCount} articoli)`}
+            aria-label={`Carrello (${totalCount}) — apri il carrello`}
             className="inline-flex items-center gap-2.5 min-h-[44px] bg-[#0A0A0A] border border-white/15 hover:border-[#D4A24E] text-white px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
           >
             <ShoppingBag size={16} className="text-[#D4A24E]" aria-hidden="true" />
@@ -189,8 +195,9 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
         </div>
 
         {/* Loading Skeleton */}
-        {loading && (
+        {showLoading && (
           <div
+            role="status"
             aria-busy="true"
             aria-label="Caricamento dettagli prodotto"
             className="grid lg:grid-cols-2 gap-10 lg:gap-16 animate-pulse"
@@ -207,7 +214,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
         )}
 
         {/* Errore */}
-        {!loading && error && (
+        {!showLoading && error && (
           <div
             role="alert"
             className="max-w-xl mx-auto my-12 bg-[#0A0A0A] border border-[#E53935]/35 rounded-2xl p-8 text-center"
@@ -252,7 +259,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
         )}
 
         {/* Prodotto non trovato */}
-        {!loading && !error && !isClosed && !product && (
+        {!showLoading && !error && !isClosed && !product && (
           <div className="max-w-xl mx-auto my-12 bg-[#0A0A0A] border border-white/10 rounded-2xl p-10 text-center">
             <Package size={40} className="text-white/35 mx-auto mb-4" aria-hidden="true" />
             <h1 className="text-2xl font-bold text-white mb-3">
@@ -271,7 +278,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
         )}
 
         {/* Dettaglio Prodotto */}
-        {!loading && !error && !isClosed && product && (
+        {!showLoading && !error && !isClosed && product && (
           <>
             <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
               {/* Galleria */}
@@ -279,7 +286,14 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                 <div className="aspect-square max-h-[70vh] w-full bg-black border border-white/10 rounded-2xl overflow-hidden relative flex items-center justify-center p-4 sm:p-6">
                   {hasMainImage ? (
                     <img
-                      src={activeImageUrl}
+                      src={cloudinaryUrl(activeImageUrl, { width: 960 })}
+                      srcSet={cloudinarySrcSet(activeImageUrl, [480, 800, 960, 1280])}
+                      sizes="(max-width: 1024px) calc(100vw - 48px), 600px"
+                      width={800}
+                      height={800}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
                       alt={product.nome}
                       referrerPolicy="no-referrer"
                       onError={() =>
@@ -323,7 +337,13 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                           }`}
                         >
                           <img
-                            src={imgUrl}
+                            src={cloudinaryUrl(imgUrl, { width: 160 })}
+                            srcSet={cloudinarySrcSet(imgUrl, [160, 320])}
+                            sizes="80px"
+                            width={80}
+                            height={80}
+                            loading="lazy"
+                            decoding="async"
                             alt={`${product.nome} vista ${idx + 1}`}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-contain"
@@ -338,7 +358,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
               {/* Modulo Acquisto Contiguo */}
               <div className="lg:sticky lg:top-28 space-y-6">
                 {/* Metadata senza pillole */}
-                <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-white/60">
+                <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-white/75">
                   {product.categoria && <span>{product.categoria}</span>}
                   {product.stile && (
                     <>
@@ -370,7 +390,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                       {formatEuro(product.prezzo)}
                     </span>
                     {hasDiscount && product.prezzo_barrato !== null && (
-                      <span className="text-lg text-white/40 line-through">
+                      <span className="text-lg text-white/65 line-through">
                         {formatEuro(product.prezzo_barrato)}
                       </span>
                     )}
@@ -471,7 +491,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                   <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-y border-white/10 py-5 text-sm">
                     {product.stile && (
                       <div>
-                        <dt className="text-xs uppercase tracking-wider text-white/50 mb-1">
+                        <dt className="text-xs uppercase tracking-wider text-white/70 mb-1">
                           Stile
                         </dt>
                         <dd className="font-semibold text-white">{product.stile}</dd>
@@ -479,7 +499,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                     )}
                     {formattedAbv && (
                       <div>
-                        <dt className="text-xs uppercase tracking-wider text-white/50 mb-1">
+                        <dt className="text-xs uppercase tracking-wider text-white/70 mb-1">
                           Gradazione (ABV)
                         </dt>
                         <dd className="font-semibold text-white tabular-nums">
@@ -489,7 +509,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                     )}
                     {product.formato && (
                       <div>
-                        <dt className="text-xs uppercase tracking-wider text-white/50 mb-1">
+                        <dt className="text-xs uppercase tracking-wider text-white/70 mb-1">
                           Formato
                         </dt>
                         <dd className="font-semibold text-white">{product.formato}</dd>
@@ -526,9 +546,10 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                       <Minus size={16} aria-hidden="true" />
                     </button>
                     <span
-                      aria-label={`Quantità selezionata: ${qty}`}
+                      aria-live="polite"
                       className="w-12 text-center text-base font-bold tabular-nums text-white"
                     >
+                      <span className="sr-only">Quantità selezionata: </span>
                       {qty}
                     </span>
                     <button
@@ -573,9 +594,9 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                 </div>
 
                 {/* Info spedizione */}
-                <p className="text-xs text-white/55 leading-relaxed">
+                <p className="text-xs text-white/75 leading-relaxed">
                   {settings && settings.spedizione_gratis_da > 0
-                    ? `Spedizione in Italia ${formatEuro(settings.spedizione_costo)} · Gratuita da ${formatEuro(settings.spedizione_gratis_da)} · Vendita riservata ai maggiorenni.`
+                    ? `Spedizione gratuita da ${formatEuroShort(settings.spedizione_gratis_da)} · Spedizione in Italia ${formatEuroShort(settings.spedizione_costo)} · Vendita riservata ai maggiorenni.`
                     : 'Spedizione in tutta Italia · Vendita riservata ai maggiorenni (18+).'}
                 </p>
               </div>
@@ -595,7 +616,7 @@ export default function ProductDetailPage({ productId }: ProductDetailPageProps)
                   </div>
                   <a
                     href="/shop"
-                    className="text-sm text-white/60 hover:text-[#D4A24E] transition-colors whitespace-nowrap"
+                    className="min-h-[44px] px-2 -mr-2 inline-flex items-center text-sm text-white/75 hover:text-[#D4A24E] transition-colors whitespace-nowrap"
                   >
                     Vedi tutto →
                   </a>

@@ -53,19 +53,19 @@ export default function MobileBottomBar() {
       }`}
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="h-[56px] px-4 flex items-center gap-3">
+      <div className="min-h-[60px] px-4 py-2 flex items-center gap-3">
         <a
           href="/shop"
           tabIndex={visible ? 0 : -1}
           onClick={() => trackEvent('click_order', { posizione: 'barra_mobile' })}
-          className="flex-1 h-10 bg-[#D4A24E] text-black hover:bg-white transition-colors rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
+          className="flex-1 min-h-[44px] h-11 bg-[#D4A24E] text-black hover:bg-white transition-colors rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A24E]"
         >
-          ORDINA
+          ORDINA ONLINE
         </a>
         <a
           href="#per-i-locali"
           tabIndex={visible ? 0 : -1}
-          className="flex-1 h-10 border border-white/25 bg-white/5 text-white hover:bg-white/15 transition-colors rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="flex-1 min-h-[44px] h-11 border border-white/25 bg-white/5 text-white hover:bg-white/15 transition-colors rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           PER I LOCALI
         </a>

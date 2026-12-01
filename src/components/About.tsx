@@ -1,6 +1,10 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { Droplets, Shield, Leaf, Quote } from 'lucide-react';
+import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
+
+const LUPPOLETO_IMG =
+  'https://res.cloudinary.com/dcbomk6i8/image/upload/v1775557008/foto/luppoleto_mbz6xy.jpg';
 
 export default function About() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -14,22 +18,28 @@ export default function About() {
   const bgOpacity = useTransform(scrollYProgress, [0, 1], [0.2, 0.85]);
 
   return (
-    <section id="chi-siamo" ref={containerRef} className="relative bg-black min-h-[100dvh] flex flex-col items-center justify-center overflow-hidden">
-      {/* Fixed Background Container */}
-      <div className="absolute inset-0 z-0">
-        <div 
-          className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
-          style={{ 
-            backgroundImage: 'url("https://res.cloudinary.com/dcbomk6i8/image/upload/v1775557008/foto/luppoleto_mbz6xy.jpg")',
-            backgroundAttachment: 'fixed'
-          }}
-        />
-        
-        {/* Darkening Overlay */}
-        <motion.div 
-          className="absolute inset-0 bg-black"
-          style={{ opacity: bgOpacity }}
-        />
+    <section id="chi-siamo" ref={containerRef} className="relative bg-black min-h-[100dvh] flex flex-col items-center justify-center overflow-x-clip">
+      {/* Sticky Lazy Background Image */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
+          <img
+            src={cloudinaryUrl(LUPPOLETO_IMG, { width: 800, crop: 'limit' })}
+            srcSet={cloudinarySrcSet(LUPPOLETO_IMG, [640, 800, 1200, 1600], { crop: 'limit' })}
+            sizes="100vw"
+            width={1600}
+            height={1067}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover object-center"
+          />
+          {/* Darkening Overlay */}
+          <motion.div
+            className="absolute inset-0 bg-black"
+            style={{ opacity: bgOpacity }}
+          />
+        </div>
       </div>
 
       {/* Text Content - Scrolls normally */}
@@ -58,23 +68,23 @@ export default function About() {
           <h3 className="text-sm font-mono text-[#D4A24E] tracking-[0.2em] uppercase mb-12 text-center">01. Come lavoriamo</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-white/5 border border-white/10 p-10 rounded-3xl backdrop-blur-sm hover:bg-white/10 transition-colors duration-500">
-              <Droplets className="text-[#D4A24E] mb-8" size={40} strokeWidth={1.5} />
+              <Droplets aria-hidden="true" className="text-[#D4A24E] mb-8" size={40} strokeWidth={1.5} />
               <h4 className="text-2xl font-bold text-white mb-4">Nessun Filtro</h4>
-              <p className="text-white/70 font-light leading-relaxed text-lg">
+              <p className="text-white/75 font-light leading-relaxed text-lg">
                 Non filtriamo e non pastorizziamo. Rispettiamo i tempi della fermentazione per lasciare la birra viva, integra e ricca di sfumature.
               </p>
             </div>
             <div className="bg-white/5 border border-white/10 p-10 rounded-3xl backdrop-blur-sm hover:bg-white/10 transition-colors duration-500">
-              <Shield className="text-[#D4A24E] mb-8" size={40} strokeWidth={1.5} />
+              <Shield aria-hidden="true" className="text-[#D4A24E] mb-8" size={40} strokeWidth={1.5} />
               <h4 className="text-2xl font-bold text-white mb-4">Niente Scorciatoie</h4>
-              <p className="text-white/70 font-light leading-relaxed text-lg">
+              <p className="text-white/75 font-light leading-relaxed text-lg">
                 Niente additivi, niente correzioni. Una birra buona non si aggiusta dopo: si progetta bene dall'inizio e si lascia vivere.
               </p>
             </div>
             <div className="bg-white/5 border border-white/10 p-10 rounded-3xl backdrop-blur-sm hover:bg-white/10 transition-colors duration-500">
-              <Leaf className="text-[#D4A24E] mb-8" size={40} strokeWidth={1.5} />
+              <Leaf aria-hidden="true" className="text-[#D4A24E] mb-8" size={40} strokeWidth={1.5} />
               <h4 className="text-2xl font-bold text-white mb-4">Materia Prima</h4>
-              <p className="text-white/70 font-light leading-relaxed text-lg">
+              <p className="text-white/75 font-light leading-relaxed text-lg">
                 Lavoriamo con malti, luppoli e lieviti selezionati con cura estrema, privilegiando la qualità assoluta su tutto il resto.
               </p>
             </div>
@@ -83,11 +93,11 @@ export default function About() {
 
         {/* Section 2: Perché Hop Storm (Large Typographic Quote) */}
         <div className="mt-40 py-24 relative">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 text-white/5 pointer-events-none">
-            <Quote size={180} />
+          <div aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 text-white/5 pointer-events-none">
+            <Quote size={180} aria-hidden="true" />
           </div>
           <div className="relative z-10 max-w-5xl mx-auto text-center">
-            <h3 className="text-sm font-mono text-white/60 tracking-[0.2em] uppercase mb-12">02. Perché Hop Storm</h3>
+            <h3 className="text-sm font-mono text-white/70 tracking-[0.2em] uppercase mb-12">02. Perché Hop Storm</h3>
             <p className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight tracking-tight drop-shadow-2xl">
               "Tempesta di luppolo. Intensa, vivace, capace di sorprendere. Ma le tempeste portano anche pulizia: <span className="text-[#D4A24E]">dopo il temporale l'aria è più fresca, più vera.</span> È quello che vogliamo nel bicchiere."
             </p>
@@ -99,11 +109,8 @@ export default function About() {
           <div>
             <h3 className="text-sm font-mono text-[#D4A24E] tracking-[0.2em] uppercase mb-6">03. Cosa ci guida</h3>
             <h4 className="text-5xl md:text-6xl font-bold text-white mb-8 tracking-tighter">Spirito<br/>Indipendente.</h4>
-            <p className="text-xl text-white/80 font-light leading-relaxed mb-6">
-              Nessun gruppo industriale alle spalle, nessun compromesso imposto dal mercato. Solo le nostre ricette, la nostra visione e un'unica regola: fare birra che abbiamo voglia di bere noi per primi.
-            </p>
             <p className="text-xl text-white/80 font-light leading-relaxed">
-              Siamo nati da un'ossessione per la birra fatta bene. Non un progetto calcolato, ma la testarda convinzione che sugli scaffali ci fosse spazio per qualcosa con più carattere.
+              Nessun gruppo industriale alle spalle, nessun compromesso imposto dal mercato. Solo le nostre ricette, la nostra visione e un'unica regola: fare birra che abbiamo voglia di bere noi per primi.
             </p>
           </div>
           

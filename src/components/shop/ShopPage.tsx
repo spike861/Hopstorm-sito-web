@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, RefreshCw, ShoppingBag, Store, AlertCircle } from 'lucide-react';
 import { useShop } from '../../context/ShopContext';
-import { formatEuro } from '../../services/shopApi';
+import { formatEuroShort } from '../../services/shopApi';
 import type { ShopCategoryFilter } from '../../types/shop';
 import ProductCard from './ProductCard';
 import ShopJsonLd from './ShopJsonLd';
+import { applySeoMeta } from '../../utils/seo';
 
 const CATEGORY_TABS: ShopCategoryFilter[] = [
   'Tutti',
@@ -19,12 +20,15 @@ export default function ShopPage() {
     products,
     settings,
     loading,
+    hasLoaded,
     error,
     ensureCatalogLoaded,
     reloadCatalog,
     totalCount,
     openCart,
   } = useShop();
+
+  const showLoading = loading || (!hasLoaded && !error);
 
   const [selectedCategory, setSelectedCategory] = useState<ShopCategoryFilter>('Tutti');
 
@@ -33,18 +37,14 @@ export default function ShopPage() {
   }, [ensureCatalogLoaded]);
 
   useEffect(() => {
-    document.title = 'Shop Online | Hop Storm';
-    const metaDesc = document.querySelector("meta[name='description']");
-    if (metaDesc) {
-      metaDesc.setAttribute(
-        'content',
-        'Acquista online le birre artigianali Hop Storm, pack misti, merchandising e idee regalo direttamente dal birrificio a Roma.'
-      );
-    }
-    const linkCan = document.querySelector("link[rel='canonical']");
-    if (linkCan) {
-      linkCan.setAttribute('href', 'https://www.hopstorm.it/shop');
-    }
+    applySeoMeta({
+      title: 'Shop Online | Hop Storm',
+      description:
+        'Acquista online le birre artigianali Hop Storm, pack misti, merchandising e idee regalo direttamente dal birrificio a Roma.',
+      canonical: 'https://www.hopstorm.it/shop',
+      robots: 'index, follow',
+      ogType: 'website',
+    });
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -55,7 +55,7 @@ export default function ShopPage() {
     );
   }, [products, selectedCategory]);
 
-  const isClosed = !loading && !error && settings !== null && !settings.shop_aperto;
+  const isClosed = !showLoading && !error && settings !== null && !settings.shop_aperto;
 
   return (
     <section className="bg-black min-h-screen pt-32 md:pt-36 pb-28 px-6">
@@ -66,7 +66,7 @@ export default function ShopPage() {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
           <a
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#D4A24E] transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-2 text-sm text-white/75 hover:text-[#D4A24E] transition-colors min-h-[44px]"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Torna al sito
@@ -75,7 +75,7 @@ export default function ShopPage() {
           <button
             type="button"
             onClick={openCart}
-            aria-label={`Apri il carrello (${totalCount} articoli)`}
+            aria-label={`Carrello (${totalCount}) — apri il carrello`}
             className="inline-flex items-center gap-2.5 min-h-[44px] bg-[#0A0A0A] border border-white/15 hover:border-[#D4A24E] text-white px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
           >
             <ShoppingBag size={16} className="text-[#D4A24E]" aria-hidden="true" />
@@ -93,27 +93,36 @@ export default function ShopPage() {
             <h1 className="text-4xl md:text-6xl font-bold text-white tracking-tighter leading-none mb-4">
               Shop <span className="text-[#D4A24E]">Online</span>
             </h1>
-            <p className="text-white/70 text-base md:text-lg leading-relaxed">
+            <p className="text-white/70 text-base md:text-lg leading-relaxed mb-4">
               Ordina le nostre birre artigianali non filtrate, i pack misti e il merchandising ufficiale con spedizione in tutta Italia.
             </p>
+            <div className="inline-flex flex-wrap items-center gap-2 md:gap-3 bg-[#0A0A0A] border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white/85 font-medium">
+              <span>Pagamento sicuro con Stripe</span>
+              <span className="text-[#D4A24E]" aria-hidden="true">·</span>
+              <span>Spedizione in tutta Italia</span>
+              <span className="text-[#D4A24E]" aria-hidden="true">·</span>
+              <span>Gratis da 59 €</span>
+            </div>
           </div>
 
-          {!loading && !error && settings && settings.shop_aperto && (
-            <div className="text-sm text-white/70 lg:text-right shrink-0">
+          {!showLoading && !error && settings && settings.shop_aperto && (
+            <div className="text-sm text-white/80 lg:text-right shrink-0">
               {settings.spedizione_gratis_da > 0 ? (
                 <p>
-                  Spedizione <span className="text-white font-semibold tabular-nums">{formatEuro(settings.spedizione_costo)}</span>
-                  <span className="mx-2 text-white/30" aria-hidden="true">·</span>
-                  Gratis da <span className="text-[#D4A24E] font-semibold tabular-nums">{formatEuro(settings.spedizione_gratis_da)}</span>
+                  <span className="text-[#D4A24E] font-semibold">
+                    Spedizione gratuita da <span className="tabular-nums">{formatEuroShort(settings.spedizione_gratis_da)}</span>
+                  </span>
+                  <span className="mx-2 text-white/50" aria-hidden="true">·</span>
+                  Spedizione <span className="text-white font-semibold tabular-nums">{formatEuroShort(settings.spedizione_costo)}</span>
                 </p>
               ) : settings.spedizione_costo > 0 ? (
                 <p>
-                  Spedizione in Italia <span className="text-white font-semibold tabular-nums">{formatEuro(settings.spedizione_costo)}</span>
+                  Spedizione in Italia <span className="text-white font-semibold tabular-nums">{formatEuroShort(settings.spedizione_costo)}</span>
                 </p>
               ) : (
                 <p className="text-[#D4A24E] font-medium">Spedizione gratuita su tutti gli ordini</p>
               )}
-              <p className="text-xs text-white/50 mt-1">
+              <p className="text-xs text-white/70 mt-1">
                 Vendita riservata ai maggiorenni (18+)
               </p>
             </div>
@@ -121,8 +130,8 @@ export default function ShopPage() {
         </div>
 
         {/* Stato Loading (Skeleton) */}
-        {loading && (
-          <div aria-busy="true" aria-label="Caricamento prodotti in corso">
+        {showLoading && (
+          <div role="status" aria-busy="true" aria-label="Caricamento prodotti in corso">
             <div className="flex flex-wrap gap-2 mb-8">
               {CATEGORY_TABS.map((tab) => (
                 <div
@@ -154,7 +163,7 @@ export default function ShopPage() {
         )}
 
         {/* Stato Errore */}
-        {!loading && error && (
+        {!showLoading && error && (
           <div
             role="alert"
             className="max-w-xl mx-auto my-12 bg-[#0A0A0A] border border-[#E53935]/35 rounded-2xl p-8 text-center"
@@ -212,9 +221,9 @@ export default function ShopPage() {
               </a>
               {settings?.whatsapp && (
                 <a
-                  href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}`}
+                  href={`https://wa.me/${settings.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Ciao Hop Storm, vorrei informazioni per un ordine privato')}`}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                   className="min-h-[44px] border border-white/20 text-white hover:bg-white/5 transition-colors px-6 py-3 rounded-full font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center"
                 >
                   Scrivici su WhatsApp
@@ -225,7 +234,7 @@ export default function ShopPage() {
         )}
 
         {/* Catalogo Attivo */}
-        {!loading && !error && !isClosed && (
+        {!showLoading && !error && !isClosed && (
           <>
             {/* Tabs Filtro Categorie */}
             <div
@@ -281,6 +290,12 @@ export default function ShopPage() {
             )}
           </>
         )}
+
+        <div className="mt-20 pt-8 border-t border-white/10 text-center">
+          <p className="text-xs uppercase tracking-widest text-white/60 font-medium">
+            Vendita riservata ai maggiorenni · Bevi responsabilmente
+          </p>
+        </div>
       </div>
     </section>
   );

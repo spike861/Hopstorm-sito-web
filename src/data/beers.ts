@@ -23,6 +23,7 @@ export interface Beer {
   ingredients?: string;       // lista ingredienti opzionale
   // UI and styling attributes
   color: string;
+  textColor?: string;
   tag: string;
   styleDescription: string;
   hops: BeerHop[];
@@ -44,7 +45,7 @@ export const beers: Beer[] = [
     appearance: 'Dorato brillante, limpido, schiuma bianca fine e persistente.',
     aroma: 'Note erbacee e floreali leggere, cereale e miele.',
     taste: 'Attacco morbido e maltato, finale pulito e rinfrescante.',
-    shortDescription: "È la birra per chi cerca freschezza e leggerezza: agrumata, secca, dissetante. Perfetta d'estate, con il pesce, con la pizza, o da sola dopo una giornata calda.",
+    shortDescription: "È la birra per chi cerca freschezza e leggerezza: pulita, erbacea e floreale, dissetante. Perfetta d'estate, con il pesce, con la pizza, o da sola dopo una giornata calda.",
     sensoryNotes: ['Pane fresco', 'Cereale', 'Miele leggero', 'Erbaceo', 'Agrumi', 'Amaro gentile'],
     formats: ['fusto 20 litri', 'fusto 24 litri', 'bottiglia 33 cl'],
     image: 'https://res.cloudinary.com/dcbomk6i8/image/upload/f_webp,q_auto:good/v1788025652/Progetto_senza_titolo_157_e0kgio.png',
@@ -52,6 +53,7 @@ export const beers: Beer[] = [
     allergens: ['Orzo'],
     ingredients: "Acqua, malto d'orzo, luppolo, lievito",
     color: '#D4A24E',
+    textColor: '#D4A24E',
     tag: 'Fresca e pulita',
     styleDescription: 'Helles moderna a bassa fermentazione: lager chiara, dorata e scorrevole. Profilo pulito, equilibrio delicato, grande bevibilità.',
     hops: [
@@ -70,7 +72,7 @@ export const beers: Beer[] = [
     appearance: 'Rossa ramata intensa, limpida, schiuma beige fine e persistente.',
     aroma: 'Prevalenza di malto tostato, caramello e crosta di pane, con una lieve nota erbacea.',
     taste: 'Equilibrio perfetto tra malto e luppolo, ingresso morbido e avvolgente, finale pulito ma persistente.',
-    shortDescription: 'È per chi vuole più profondità: maltata, avvolgente, con note di caramello e frutta secca. Ideale con la carne, con i formaggi stagionati, o a fine pasto con un cioccolato fondente.',
+    shortDescription: 'È per chi vuole più profondità: maltata, avvolgente, con note di caramello, crosta di pane e malto tostato. Ideale con la carne, con i formaggi stagionati, o a fine pasto con un cioccolato fondente.',
     sensoryNotes: ['Caramello leggero', 'Biscotto tostato', 'Crosta di pane', 'Malto tostato', 'Erbaceo delicato', 'Amaro equilibrato'],
     formats: ['fusto 20 litri', 'fusto 24 litri', 'bottiglia 33 cl'],
     image: 'https://res.cloudinary.com/dcbomk6i8/image/upload/f_webp,q_auto:good/v1788025638/Progetto_senza_titolo_160_o8evpd.png',
@@ -78,6 +80,7 @@ export const beers: Beer[] = [
     allergens: ['Orzo'],
     ingredients: "Acqua, malto d'orzo, luppolo, lievito",
     color: '#C0392B',
+    textColor: '#FF6B5E',
     tag: 'Maltata e intensa',
     styleDescription: 'Birra rossa a bassa fermentazione, un equilibrio perfetto tra malto e luppolo. Morbida e avvolgente, con un profilo maltato elegante e una chiusura equilibrata.',
     hops: [
@@ -93,7 +96,7 @@ export const beers: Beer[] = [
     abv: 7.2,
     ibu: '45-60',
     servingTemp: '5-8°C',
-    appearance: 'Dorato brillante, leggermente velata, schiuma bianca persistente.',
+    appearance: 'Dorata, leggermente velata, schiuma bianca persistente.',
     aroma: 'Intenso e fresco, dominato da agrumi e frutta tropicale.',
     taste: 'Ingresso morbido, forte componente luppolata, finale amaro pulito e persistente.',
     shortDescription: 'È per chi ama i luppoli e le emozioni forti: aromi esplosivi di agrumi e frutta tropicale con un finale amaro pulito e deciso. Perfetta con hamburger, carne alla griglia e cibi saporiti o speziati.',
@@ -104,6 +107,7 @@ export const beers: Beer[] = [
     allergens: ['Orzo'],
     ingredients: "Acqua, malto d'orzo, luppolo (Citra, Mosaic), lievito",
     color: '#F08A24',
+    textColor: '#FFA133',
     tag: 'Luppolata e agrumata',
     styleDescription: "Birra IPA ad alta fermentazione, colore dorato brillante. Un'esplosione di luppoli Citra e Mosaic che si chiude con un amaro pulito e persistente.",
     hops: [

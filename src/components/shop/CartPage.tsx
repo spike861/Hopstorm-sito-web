@@ -14,11 +14,15 @@ import { useShop } from '../../context/ShopContext';
 import {
   createCheckoutSession,
   formatEuro,
+  formatEuroShort,
   isAllowedCheckoutRedirectUrl,
   isSafeImageUrl,
+  safeJsonLdStringify,
 } from '../../services/shopApi';
 import { trackEvent } from '../../utils/analytics';
 import PaymentMethodLogos from './PaymentMethodLogos';
+import { cloudinarySrcSet, cloudinaryUrl } from '../../utils/cloudinary';
+import { applySeoMeta } from '../../utils/seo';
 
 export default function CartPage() {
   const {
@@ -54,11 +58,13 @@ export default function CartPage() {
   }, [ensureCatalogLoaded]);
 
   useEffect(() => {
-    document.title = 'Carrello | Shop Hop Storm';
-    const metaRobots = document.querySelector("meta[name='robots']");
-    if (metaRobots) {
-      metaRobots.setAttribute('content', 'noindex');
-    }
+    applySeoMeta({
+      title: 'Carrello | Shop Hop Storm',
+      description: 'Riepilogo degli articoli nel carrello, calcolo spedizione e pagamento sicuro su Stripe per lo Shop Online Hop Storm.',
+      canonical: 'https://www.hopstorm.it/carrello',
+      robots: 'noindex, follow',
+      ogType: 'website',
+    });
   }, []);
 
   const shippingCost = settings ? settings.spedizione_costo : 0;
@@ -131,13 +137,39 @@ export default function CartPage() {
     }
   };
 
+  const cartJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': 'https://www.hopstorm.it/carrello#webpage',
+        url: 'https://www.hopstorm.it/carrello',
+        name: 'Carrello | Shop Hop Storm',
+        description: 'Riepilogo del carrello e spedizione sullo Shop Online Hop Storm.',
+        inLanguage: 'it-IT',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.hopstorm.it/' },
+          { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://www.hopstorm.it/shop' },
+          { '@type': 'ListItem', position: 3, name: 'Carrello', item: 'https://www.hopstorm.it/carrello' },
+        ],
+      },
+    ],
+  };
+
   return (
     <section className="bg-black min-h-screen pt-32 md:pt-36 pb-28 px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(cartJsonLd) }}
+      />
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <a
             href="/shop"
-            className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#D4A24E] transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-2 text-sm text-white/75 hover:text-[#D4A24E] transition-colors min-h-[44px]"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Continua gli acquisti nello Shop
@@ -165,15 +197,15 @@ export default function CartPage() {
             <button
               type="button"
               onClick={clearUnavailableNotice}
-              className="text-xs text-[#D4A24E] underline shrink-0 cursor-pointer"
+              className="text-xs text-[#D4A24E] underline shrink-0 min-h-[44px] inline-flex items-center px-2 cursor-pointer"
             >
               Chiudi
             </button>
           </div>
         )}
 
-        {loading && !hasLoaded ? (
-          <div className="grid lg:grid-cols-12 gap-8 animate-pulse">
+        {(loading || !hasLoaded) && !error ? (
+          <div role="status" aria-busy="true" aria-label="Caricamento carrello" className="grid lg:grid-cols-12 gap-8 animate-pulse">
             <div className="lg:col-span-7 space-y-4">
               <div className="h-28 bg-[#0A0A0A] border border-white/10 rounded-2xl" />
               <div className="h-28 bg-[#0A0A0A] border border-white/10 rounded-2xl" />
@@ -238,7 +270,13 @@ export default function CartPage() {
                   >
                     {isSafeImageUrl(product.foto1) ? (
                       <img
-                        src={product.foto1}
+                        src={cloudinaryUrl(product.foto1, { width: 192 })}
+                        srcSet={cloudinarySrcSet(product.foto1, [160, 320])}
+                        sizes="96px"
+                        width={96}
+                        height={96}
+                        loading="lazy"
+                        decoding="async"
                         alt={product.nome}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-contain"
@@ -253,11 +291,11 @@ export default function CartPage() {
                       <div>
                         <a
                           href={`/shop/${encodeURIComponent(product.id)}`}
-                          className="text-base md:text-lg font-semibold text-white hover:text-[#D4A24E] transition-colors"
+                          className="min-h-[44px] -my-2 inline-flex items-center text-base md:text-lg font-semibold text-white hover:text-[#D4A24E] transition-colors"
                         >
                           {product.nome}
                         </a>
-                        <p className="text-xs text-white/55 mt-0.5">
+                        <p className="text-xs text-white/70 mt-0.5">
                           {[product.categoria, product.formato]
                             .filter(Boolean)
                             .join(' · ')}
@@ -268,7 +306,7 @@ export default function CartPage() {
                         type="button"
                         onClick={() => removeItem(product.id)}
                         aria-label={`Rimuovi ${product.nome} dal carrello`}
-                        className="text-white/45 hover:text-[#E53935] p-2 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors cursor-pointer"
+                        className="text-white/65 hover:text-[#E53935] p-2 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Trash2 size={18} aria-hidden="true" />
                       </button>
@@ -303,7 +341,7 @@ export default function CartPage() {
                           {formatEuro(product.prezzo * qty)}
                         </span>
                         {qty > 1 && (
-                          <span className="text-xs text-white/50">
+                          <span className="text-xs text-white/70">
                             {formatEuro(product.prezzo)} cad.
                           </span>
                         )}
@@ -322,27 +360,34 @@ export default function CartPage() {
 
               {freeThreshold > 0 && (
                 <div className="p-4 rounded-xl bg-black border border-white/10 space-y-2.5">
-                  <p className="text-xs text-white/85">
+                  <p className="text-xs text-white/90">
                     {missingForFree > 0 ? (
                       <>
-                        <span className="text-white/70">
-                          Spedizione gratuita da{' '}
-                          <strong className="text-white tabular-nums">
-                            {formatEuro(freeThreshold)}
-                          </strong>
-                          : ti mancano{' '}
-                        </span>
+                        Ti mancano{' '}
                         <strong className="text-[#D4A24E] tabular-nums">
-                          {formatEuro(missingForFree)}
-                        </strong>
+                          {formatEuroShort(missingForFree)}
+                        </strong>{' '}
+                        per la spedizione gratuita
                       </>
                     ) : (
                       <span className="text-[#D4A24E] font-medium">
-                        Spedizione gratuita da {formatEuro(freeThreshold)} sbloccata!
+                        Spedizione gratuita da {formatEuroShort(freeThreshold)} sbloccata!
                       </span>
                     )}
                   </p>
-                  <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div
+                    role="progressbar"
+                    aria-label="Avanzamento verso la spedizione gratuita"
+                    aria-valuemin={0}
+                    aria-valuemax={freeThreshold}
+                    aria-valuenow={Math.min(subtotal, freeThreshold)}
+                    aria-valuetext={
+                      missingForFree > 0
+                        ? `Ti mancano ${formatEuroShort(missingForFree)} per la spedizione gratuita`
+                        : 'Spedizione gratuita sbloccata'
+                    }
+                    className="h-2 w-full bg-white/15 rounded-full overflow-hidden"
+                  >
                     <div
                       className="h-full bg-[#D4A24E] transition-all duration-300"
                       style={{ width: `${progressPct}%` }}
@@ -354,7 +399,7 @@ export default function CartPage() {
               <div>
                 <label
                   htmlFor="page-cart-note"
-                  className="block text-xs font-medium text-white/70 mb-2"
+                  className="block text-xs font-medium text-white/80 mb-2"
                 >
                   Note per la consegna (opzionale)
                 </label>
@@ -365,7 +410,7 @@ export default function CartPage() {
                   maxLength={500}
                   rows={2}
                   placeholder="Es. citofono, orari preferiti, istruzioni per il corriere..."
-                  className="w-full rounded-xl bg-black border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#D4A24E] focus:outline-none"
+                  className="w-full rounded-xl bg-black border border-white/15 px-3.5 py-2.5 text-base text-white placeholder:text-white/55 focus:border-[#D4A24E] focus:outline-none"
                 />
               </div>
 
@@ -388,8 +433,8 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <div className="space-y-2.5 pt-1">
-                <label className="flex items-start gap-3 text-xs text-white/85 cursor-pointer select-none">
+              <div className="space-y-1 pt-1">
+                <label className="flex items-center gap-3 min-h-[44px] py-1 text-xs text-white/85 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={isAdultChecked}
@@ -397,12 +442,12 @@ export default function CartPage() {
                       setIsAdultChecked(e.target.checked);
                       if (e.target.checked && isTermsChecked) setValidationError(null);
                     }}
-                    className="mt-0.5 h-4 w-4 rounded border-white/30 bg-black accent-[#D4A24E] shrink-0"
+                    className="h-5 w-5 rounded border-white/30 bg-black accent-[#D4A24E] shrink-0"
                   />
-                  <span>Dichiaro di essere maggiorenne</span>
+                  <span>Confermo di avere almeno 18 anni</span>
                 </label>
 
-                <label className="flex items-start gap-3 text-xs text-white/85 cursor-pointer select-none">
+                <label className="flex items-center gap-3 min-h-[44px] py-1 text-xs text-white/85 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={isTermsChecked}
@@ -410,7 +455,7 @@ export default function CartPage() {
                       setIsTermsChecked(e.target.checked);
                       if (e.target.checked && isAdultChecked) setValidationError(null);
                     }}
-                    className="mt-0.5 h-4 w-4 rounded border-white/30 bg-black accent-[#D4A24E] shrink-0"
+                    className="h-5 w-5 rounded border-white/30 bg-black accent-[#D4A24E] shrink-0"
                   />
                   <span>
                     Accetto{' '}
@@ -418,7 +463,7 @@ export default function CartPage() {
                       href="/vendita"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#D4A24E] underline hover:text-white"
+                      className="inline-block py-2.5 -my-2.5 text-[#D4A24E] underline hover:text-white"
                     >
                       Condizioni di vendita
                     </a>{' '}
@@ -427,7 +472,7 @@ export default function CartPage() {
                       href="/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#D4A24E] underline hover:text-white"
+                      className="inline-block py-2.5 -my-2.5 text-[#D4A24E] underline hover:text-white"
                     >
                       Privacy Policy
                     </a>
