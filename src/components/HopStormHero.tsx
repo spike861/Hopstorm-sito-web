@@ -3,7 +3,6 @@ import { useIntro } from '../introContext';
 import { trackEvent } from '../utils/analytics';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
-const HERO_FIRST_MOBILE = 'hf_0073_abvcim.jpg';
 const HERO_FIRST_DESKTOP = 'hf_0073_sxijow.jpg';
 
 const FRAME_IDS_DESKTOP = [
@@ -28,48 +27,181 @@ const FRAME_IDS_DESKTOP = [
   "t1qv4z"
 ];
 
-const FRAME_IDS_MOBILE = [
-  "ryu8ra","f4x9c8","rd71cf","ghg6y9","zlx2td","wavlcl","aiyfgg","br7vgb",
-  "nh8vqb","p5lbuc","garf8r","qzjgbn","d2ymcm","ljs0kj","cnhnnf","mn6z5y",
-  "bqfluh","t58cbf","uoleb1","rq2e2a","rbvtn3","bctwmp","skuakp","srneyy",
-  "ya9ipn","jauvfl","jmrcj9","b0q7mg","oryb8c","sghxqj","oehimx","rtbm41",
-  "j6xyxn","f0icwe","v1ewxz","fajtrr","o51k8l","kqpkhu","wdnteg","aihmre",
-  "t3ix5m","jhkpsv","gkrtyr","h7vphn","oryy45","rmtwlz","olxhpv","axpsfx",
-  "r6ffsq","tjlxg9","petotu","terzka","rupxmn","uto5jn","nedpqr","rdm0i1",
-  "nb4kdq","g1od4h","uflpl7","dv0yf3","sjlmpy","ipcvos","x2c0mn","buafgu",
-  "cxykz5","mxczpi","up3aly","kklpx8","nri19g","plcagt","k8zt6b","wfxzib",
-  "abvcim","wv89gb","rkpx8r","fukocb","kz5ujf","rxdc6y","yqcpju","jjawnr",
-  "blokmg","cl3xrs","topdtl","owxenj","xfpxcq","madqxa","e4rim6","rbeujg",
-  "ej7tph","nmc8l6","qzhhyj","qacqhw","thuunm","m4dkmg","a1bxwx","togx7n",
-  "ivipdf","z0zr28","xqiwp0","aqhuht","h7u8u7","eab4xu","nshp5c","asqhuz",
-  "awju5a","sqa8cf","wk0qd5","kgj02y","v9ub69","rotja2","mtxyut","gyftll",
-  "imdabc","lyacou","bghcjj","w1dyy7","wlbgrs","ralayb","nckgkp","e3hq1z",
-  "wh7rub","fuq3q0","e6rrmm","ssianz","zbxacb","h8vmop","iy691f","zulfec",
-  "cvccve","yid2re","wloqn0","gm0lnp","yhw3yk","wzetpw","aptc30","bphowz",
-  "uyolzx","nmxev6","r1vgjm","am9gny","ioyqc3","lteeur","q3otrz","x1bduk",
-  "nfuj5j"
+const FRAME_URLS_MOBILE = [
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818829/hf_0001_ryu8ra.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818829/hf_0002_f4x9c8.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818830/hf_0003_rd71cf.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818831/hf_0004_ghg6y9.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818832/hf_0005_zlx2td.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818833/hf_0006_wavlcl.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818834/hf_0007_aiyfgg.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818835/hf_0008_br7vgb.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818837/hf_0009_nh8vqb.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818838/hf_0010_p5lbuc.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818839/hf_0011_garf8r.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818840/hf_0012_qzjgbn.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818841/hf_0013_d2ymcm.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818842/hf_0014_ljs0kj.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818843/hf_0015_cnhnnf.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818844/hf_0016_mn6z5y.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818845/hf_0017_bqfluh.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818847/hf_0018_t58cbf.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818848/hf_0019_uoleb1.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818849/hf_0020_rq2e2a.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818850/hf_0021_rbvtn3.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818851/hf_0022_bctwmp.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818852/hf_0023_skuakp.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818853/hf_0024_srneyy.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818854/hf_0025_ya9ipn.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818855/hf_0026_jauvfl.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818857/hf_0027_jmrcj9.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818858/hf_0028_b0q7mg.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818859/hf_0029_oryb8c.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818860/hf_0030_sghxqj.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818861/hf_0031_oehimx.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818862/hf_0032_rtbm41.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818863/hf_0033_j6xyxn.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818864/hf_0034_f0icwe.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818865/hf_0035_v1ewxz.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818866/hf_0036_fajtrr.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818868/hf_0037_o51k8l.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818869/hf_0038_kqpkhu.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818870/hf_0039_wdnteg.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818871/hf_0040_aihmre.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818872/hf_0041_t3ix5m.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818873/hf_0042_jhkpsv.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818875/hf_0043_gkrtyr.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818876/hf_0044_h7vphn.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818877/hf_0045_oryy45.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818878/hf_0046_rmtwlz.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818879/hf_0047_olxhpv.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818880/hf_0048_axpsfx.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818881/hf_0049_r6ffsq.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818882/hf_0050_tjlxg9.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818883/hf_0051_petotu.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818885/hf_0052_terzka.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818886/hf_0053_rupxmn.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818887/hf_0054_uto5jn.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818888/hf_0055_nedpqr.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818889/hf_0056_rdm0i1.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818890/hf_0057_nb4kdq.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818891/hf_0058_g1od4h.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818893/hf_0059_uflpl7.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818894/hf_0060_dv0yf3.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818895/hf_0061_sjlmpy.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818896/hf_0062_ipcvos.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818897/hf_0063_x2c0mn.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818898/hf_0064_buafgu.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818899/hf_0065_cxykz5.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818901/hf_0066_mxczpi.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818902/hf_0067_up3aly.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818903/hf_0068_kklpx8.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818904/hf_0069_nri19g.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818905/hf_0070_plcagt.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818906/hf_0071_k8zt6b.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818907/hf_0072_wfxzib.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818908/hf_0073_abvcim.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818910/hf_0074_wv89gb.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818911/hf_0075_rkpx8r.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818912/hf_0076_fukocb.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818913/hf_0077_kz5ujf.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818914/hf_0078_rxdc6y.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818915/hf_0079_yqcpju.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818916/hf_0080_jjawnr.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818918/hf_0081_blokmg.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818919/hf_0082_cl3xrs.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818920/hf_0083_topdtl.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818921/hf_0084_owxenj.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818923/hf_0085_xfpxcq.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818924/hf_0086_madqxa.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818925/hf_0087_e4rim6.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818926/hf_0088_rbeujg.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818927/hf_0089_ej7tph.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818928/hf_0090_nmc8l6.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818929/hf_0091_qzhhyj.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818931/hf_0092_qacqhw.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818932/hf_0093_thuunm.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818933/hf_0094_m4dkmg.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818934/hf_0095_a1bxwx.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818935/hf_0096_togx7n.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818936/hf_0097_ivipdf.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818937/hf_0098_z0zr28.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818938/hf_0099_xqiwp0.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818940/hf_0100_aqhuht.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818941/hf_0101_h7u8u7.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818942/hf_0102_eab4xu.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818943/hf_0103_nshp5c.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818944/hf_0104_asqhuz.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818945/hf_0105_awju5a.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818946/hf_0106_sqa8cf.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818947/hf_0107_wk0qd5.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818949/hf_0108_kgj02y.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818950/hf_0109_v9ub69.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818951/hf_0110_rotja2.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818952/hf_0111_mtxyut.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818953/hf_0112_gyftll.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818954/hf_0113_imdabc.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818955/hf_0114_lyacou.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818956/hf_0115_bghcjj.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818957/hf_0116_w1dyy7.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818959/hf_0117_wlbgrs.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818960/hf_0118_ralayb.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818961/hf_0119_nckgkp.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818962/hf_0120_e3hq1z.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818963/hf_0121_wh7rub.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818964/hf_0122_fuq3q0.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818965/hf_0123_e6rrmm.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818966/hf_0124_ssianz.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818968/hf_0125_zbxacb.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818969/hf_0126_h8vmop.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818970/hf_0127_iy691f.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818971/hf_0128_zulfec.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818972/hf_0129_cvccve.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818973/hf_0130_yid2re.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818974/hf_0131_wloqn0.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818975/hf_0132_gm0lnp.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818977/hf_0133_yhw3yk.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818978/hf_0134_wzetpw.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818979/hf_0135_aptc30.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818980/hf_0136_bphowz.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818981/hf_0137_uyolzx.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818982/hf_0138_nmxev6.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818983/hf_0139_r1vgjm.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818985/hf_0140_am9gny.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818986/hf_0141_ioyqc3.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818987/hf_0142_lteeur.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818988/hf_0143_q3otrz.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818989/hf_0144_x1bduk.jpg",
+  "https://res.cloudinary.com/dcbomk6i8/image/upload/v1787818990/hf_0145_nfuj5j.jpg"
 ];
+
+const HERO_FIRST_MOBILE = FRAME_URLS_MOBILE[72];
+const MOBILE_MEDIA_QUERY = '(max-width: 767px), (max-width: 1023px) and (orientation: portrait)';
+
+function detectMobileViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches || isIOS;
+}
 
 export default function HopStormHero() {
   const containerRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [canvasReady, setCanvasReady] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [isMobile, setIsMobile] = React.useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
-    return window.matchMedia('(max-width: 767px)').matches || isIOS;
-  });
+  const [isMobile, setIsMobile] = React.useState<boolean>(detectMobileViewport);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mql = window.matchMedia('(max-width: 767px)');
-    const handler = () => {
-      const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
-      setIsMobile(mql.matches || isIOS);
-    };
+    const mql = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const handler = () => setIsMobile(detectMobileViewport());
+    handler();
     mql.addEventListener('change', handler);
-    return () => mql.removeEventListener('change', handler);
+    window.addEventListener('resize', handler, { passive: true });
+    return () => {
+      mql.removeEventListener('change', handler);
+      window.removeEventListener('resize', handler);
+    };
   }, []);
 
   const { reduced } = useIntro();
@@ -99,40 +231,34 @@ export default function HopStormHero() {
   }, [reduced]);
 
   useEffect(() => {
-    if (reduced) {
-      setCanvasReady(false);
-      return;
-    }
-
     const CONFIG = {
       anchors: { left: 144, center: 72, right: 0 },
       smoothing: 0.14,
       easing: 0.85,
-      fit: isMobile ? 0.45 : 0.25,
-      focal: isMobile ? { x: 0.5, y: 0.22 } : { x: 0.5, y: 0.24 },
-      maxUpscale: 1.0
+      fit: isMobile ? 1.0 : 0.25,
+      focal: isMobile ? { x: 0.5, y: 0.20 } : { x: 0.5, y: 0.24 },
+      maxUpscale: isMobile ? 2.0 : 1.25
     };
 
-    const IDS = isMobile ? FRAME_IDS_MOBILE.filter((_, i) => i % 6 === 0) : FRAME_IDS_DESKTOP;
-    const N = IDS.length;
-    if (isMobile) {
-      CONFIG.anchors.left = Math.floor(CONFIG.anchors.left / 6);
-      CONFIG.anchors.center = Math.floor(CONFIG.anchors.center / 6);
-      CONFIG.anchors.right = Math.floor(CONFIG.anchors.right / 6);
-    }
+    const N = isMobile ? FRAME_URLS_MOBILE.length : FRAME_IDS_DESKTOP.length;
 
     const stage = stageRef.current;
     if (!stage) return;
 
-    const dpr = isMobile ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const initialCw = Math.round(stage.clientWidth * dpr);
     const LADDER = [960, 1280, 1600, 1920];
     const needed = Math.ceil(initialCw);
-    // Use w_800 on screens under 768px; desktop picks closest responsive width from rendered size
-    const loadWidth = isMobile ? 800 : Math.min(1920, LADDER.find((w) => w >= needed) ?? 1920);
+    // Mobile sequence frames are native 1080x1920 portrait; pick crisp 800 or 1080 based on rendered pixels
+    const loadWidth = isMobile
+      ? (needed <= 800 ? 800 : 1080)
+      : Math.min(1920, LADDER.find((w) => w >= needed) ?? 1920);
 
     const frameUrl = (i: number, w: number) => {
-      const publicId = `hf_${String(isMobile ? (i * 6) + 1 : i + 1).padStart(4, "0")}_${IDS[i]}.jpg`;
+      if (isMobile) {
+        return cloudinaryUrl(FRAME_URLS_MOBILE[i], { width: w, crop: 'scale' });
+      }
+      const publicId = `hf_${String(i + 1).padStart(4, "0")}_${FRAME_IDS_DESKTOP[i]}.jpg`;
       return cloudinaryUrl(publicId, { width: w, crop: 'scale' });
     };
 
@@ -142,8 +268,9 @@ export default function HopStormHero() {
     let io: IntersectionObserver | null = null;
     let rAF = 0;
     let progressiveTimer: ReturnType<typeof setTimeout> | null = null;
-    let progressiveStarted = false;
-    let destroyed = false;
+    let progressiveRunning = false;
+    let inView = false;
+    let unmounted = false;
 
     let currentFrame = CONFIG.anchors.center;
     let lastDrawn = -1;
@@ -194,13 +321,19 @@ export default function HopStormHero() {
       return true;
     }
 
-    function destroyCanvas() {
-      destroyed = true;
+    function pauseCanvas() {
+      inView = false;
+      progressiveRunning = false;
       if (progressiveTimer) {
         clearTimeout(progressiveTimer);
         progressiveTimer = null;
       }
       cancelAnimationFrame(rAF);
+    }
+
+    function unmountCanvas() {
+      unmounted = true;
+      pauseCanvas();
       if (canvas) {
         canvas.width = 0;
         canvas.height = 0;
@@ -215,14 +348,15 @@ export default function HopStormHero() {
     }
 
     function onMove(e: PointerEvent | MouseEvent) {
-      targetX = Math.min(1, Math.max(0, e.clientX / innerWidth));
+      if ('pointerType' in e && e.pointerType === 'touch') return;
+      targetX = Math.min(1, Math.max(0, e.clientX / Math.max(1, innerWidth)));
       moved = true;
     }
 
     let startX = 0, startXValue = 0, axis: "x" | "y" | null = null;
     let lastTouchX = 0, lastTouchY = 0;
     function onTouchStart(e: TouchEvent) {
-      if (!isMobile) return;
+      if (!e.touches.length) return;
       moved = true;
       startX = e.touches[0].clientX;
       lastTouchX = e.touches[0].clientX;
@@ -232,28 +366,27 @@ export default function HopStormHero() {
       startProgressiveLoading();
     }
     function onTouchMove(e: TouchEvent) {
-      if (!isMobile) return;
+      if (!e.touches.length) return;
       const touch = e.touches[0];
       const dx = touch.clientX - lastTouchX;
       const dy = touch.clientY - lastTouchY;
       if (!axis) {
-        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-          axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
         }
       }
       if (axis === "x") {
-        const newTarget = startXValue + ((touch.clientX - startX) / innerWidth) * 1.6;
+        const newTarget = startXValue + ((touch.clientX - startX) / Math.max(1, innerWidth)) * 1.6;
         targetX = Math.min(1, Math.max(0, newTarget));
       }
     }
     function onTouchEnd() {
-      if (!isMobile) return;
       axis = null;
     }
 
     function targetFrame() {
       const isTouchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-      if (isTouchOnly && !moved && progressiveStarted) {
+      if (!reduced && isTouchOnly && !moved) {
         const now = performance.now();
         targetX = 0.5 + 0.32 * Math.sin(now / 4200 * Math.PI * 2);
       }
@@ -266,7 +399,7 @@ export default function HopStormHero() {
     }
 
     function loadFrameAsync(i: number, highPriority = false, onDone?: () => void) {
-      if (destroyed || i < 0 || i >= N || frames[i] || isFallback) {
+      if (unmounted || i < 0 || i >= N || frames[i] || isFallback) {
         onDone?.();
         return;
       }
@@ -277,9 +410,9 @@ export default function HopStormHero() {
         (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "high";
       }
       img.onload = () => {
-        if (!isFallback && !destroyed) {
+        if (!isFallback && !unmounted) {
           frames[i] = img;
-          if (i === CONFIG.anchors.center && lastDrawn === -1) {
+          if (inView && i === CONFIG.anchors.center && lastDrawn === -1) {
             draw(i);
             lastDrawn = i;
           }
@@ -287,6 +420,7 @@ export default function HopStormHero() {
         onDone?.();
       };
       img.onerror = () => {
+        if (frames[i] === img) frames[i] = null;
         onDone?.();
       };
       img.src = frameUrl(i, loadWidth);
@@ -294,20 +428,32 @@ export default function HopStormHero() {
     }
 
     // Build outward frame loading order starting near center anchor
-    const progressiveQueue: number[] = [];
-    for (let d = 1; d < N; d++) {
-      if (CONFIG.anchors.center - d >= 0) progressiveQueue.push(CONFIG.anchors.center - d);
-      if (CONFIG.anchors.center + d < N) progressiveQueue.push(CONFIG.anchors.center + d);
+    function buildProgressiveQueue(): number[] {
+      const q: number[] = [];
+      for (let d = 1; d < N; d++) {
+        if (CONFIG.anchors.center - d >= 0 && !frames[CONFIG.anchors.center - d]) {
+          q.push(CONFIG.anchors.center - d);
+        }
+        if (CONFIG.anchors.center + d < N && !frames[CONFIG.anchors.center + d]) {
+          q.push(CONFIG.anchors.center + d);
+        }
+      }
+      return q;
     }
 
+    let progressiveQueue: number[] = [];
+
     function pumpProgressiveQueue(batchSize: number) {
-      if (destroyed || isFallback || progressiveQueue.length === 0) return;
+      if (unmounted || !inView || isFallback || progressiveQueue.length === 0) {
+        progressiveRunning = false;
+        return;
+      }
       let completed = 0;
       const batch = progressiveQueue.splice(0, batchSize);
       for (const idx of batch) {
         loadFrameAsync(idx, false, () => {
           completed += 1;
-          if (completed === batch.length && !destroyed && !isFallback) {
+          if (completed === batch.length && !unmounted && inView && !isFallback) {
             if (isMobile) {
               setTimeout(() => pumpProgressiveQueue(2), 60);
             } else {
@@ -319,13 +465,15 @@ export default function HopStormHero() {
     }
 
     function startProgressiveLoading() {
-      if (progressiveStarted || destroyed || isFallback) return;
-      progressiveStarted = true;
+      if (progressiveRunning || unmounted || !inView || isFallback) return;
+      progressiveQueue = buildProgressiveQueue();
+      if (progressiveQueue.length === 0) return;
+      progressiveRunning = true;
       pumpProgressiveQueue(isMobile ? 2 : 4);
     }
 
     function tick(now: number) {
-      if (isFallback || destroyed) return;
+      if (isFallback || unmounted || !inView) return;
       const dt = Math.min(64, now - lastTime);
       lastTime = now;
       const k = 1 - Math.pow(1 - CONFIG.smoothing, (dt * 60) / 1000);
@@ -333,10 +481,8 @@ export default function HopStormHero() {
 
       const idx = Math.max(0, Math.min(N - 1, Math.round(currentFrame)));
 
-      if (progressiveStarted) {
-        if (!frames[idx]) {
-          loadFrameAsync(idx);
-        }
+      if (!frames[idx]) {
+        loadFrameAsync(idx);
       }
 
       if (idx !== lastDrawn) {
@@ -366,7 +512,7 @@ export default function HopStormHero() {
       const coverScale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const containScale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
       let scale = containScale + (coverScale - containScale) * CONFIG.fit;
-      scale = Math.min(scale, CONFIG.maxUpscale);
+      scale = Math.min(scale, Math.max(coverScale, CONFIG.maxUpscale));
       const dw = img.naturalWidth * scale;
       const dh = img.naturalHeight * scale;
 
@@ -381,7 +527,7 @@ export default function HopStormHero() {
 
     function resize() {
       if (isFallback || !canvas || !ctx) return;
-      const curDpr = isMobile ? 1 : Math.min(2, window.devicePixelRatio || 1);
+      const curDpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(stage!.clientWidth * curDpr);
       canvas.height = Math.round(stage!.clientHeight * curDpr);
       ctx.imageSmoothingEnabled = true;
@@ -392,27 +538,30 @@ export default function HopStormHero() {
 
     io = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
-        destroyed = false;
-        if (!canvas && !isFallback) {
-          if (initCanvas()) {
-            resize();
-            lastTime = performance.now();
-            rAF = requestAnimationFrame(tick);
-            // Preload ONLY the first (center) frame immediately with high priority; defer the rest until after first paint
-            loadFrameAsync(CONFIG.anchors.center, true, () => {
-              if (destroyed || isFallback) return;
-              requestAnimationFrame(() => {
-                if (destroyed || isFallback) return;
-                progressiveTimer = setTimeout(
-                  () => startProgressiveLoading(),
-                  isMobile ? 1200 : 450
-                );
-              });
-            });
+        inView = true;
+        if (!isFallback) {
+          if (!canvas) {
+            if (!initCanvas()) return;
           }
+          resize();
+          lastTime = performance.now();
+          cancelAnimationFrame(rAF);
+          rAF = requestAnimationFrame(tick);
+          // Preload center frame first with high priority; stream remaining frames cleanly
+          loadFrameAsync(CONFIG.anchors.center, true, () => {
+            if (unmounted || !inView || isFallback) return;
+            requestAnimationFrame(() => {
+              if (unmounted || !inView || isFallback) return;
+              if (progressiveTimer) clearTimeout(progressiveTimer);
+              progressiveTimer = setTimeout(
+                () => startProgressiveLoading(),
+                isMobile ? 900 : 250
+              );
+            });
+          });
         }
       } else {
-        destroyCanvas();
+        pauseCanvas();
       }
     }, { rootMargin: '30%' });
 
@@ -434,7 +583,7 @@ export default function HopStormHero() {
       stage.removeEventListener("touchend", onTouchEnd);
       if (ro) ro.disconnect();
       if (io) io.disconnect();
-      destroyCanvas();
+      unmountCanvas();
     };
   }, [isMobile, reduced]);
 
@@ -460,8 +609,8 @@ export default function HopStormHero() {
           className={`absolute inset-0 z-0 pointer-events-none block transition-opacity duration-200 ${canvasReady ? 'opacity-0' : 'opacity-100'}`}
           style={{ transform: scaleTransform, transformOrigin: '50% 30%' }}
         >
-          <source media="(max-width: 767px)" srcSet={firstFrameMobileUrl} />
-          <source media="(min-width: 768px)" srcSet={firstFrameDesktopSrcSet} sizes="100vw" />
+          <source media="(max-width: 767px), (max-width: 1023px) and (orientation: portrait)" srcSet={firstFrameMobileUrl} />
+          <source media="(min-width: 1024px), (min-width: 768px) and (orientation: landscape)" srcSet={firstFrameDesktopSrcSet} sizes="100vw" />
           <img
             src={isMobile ? firstFrameMobileUrl : firstFrameDesktopUrl}
             alt=""

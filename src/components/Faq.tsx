@@ -17,7 +17,7 @@ export default function Faq() {
     },
     {
       q: "Che differenza c'è tra Fresh Wave, Red Moon ed Enjoy?",
-      a: `Hop Storm produce tre birre artigianali. Fresh Wave è una Helles a bassa fermentazione, chiara e scorrevole (${formatAbv(beers[0].abv)} vol), dal profilo pulito e delicato. Red Moon è una Red Ale a bassa fermentazione, ramata (${formatAbv(beers[1].abv)} vol), maltata e avvolgente. Enjoy è una IPA ad alta fermentazione, dorata (${formatAbv(beers[2].abv)} vol), luppolata con Citra e Mosaic, dal finale amaro e persistente. Tutte in bottiglia da 330 ml.`
+      a: `Hop Storm produce tre birre artigianali. Fresh Wave è una Helles a bassa fermentazione, chiara e scorrevole (${formatAbv(beers[0].abv)} vol), dal profilo pulito e delicato. Red Moon è una Bock a bassa fermentazione, ramata (${formatAbv(beers[1].abv)} vol), maltata e avvolgente. Enjoy è una IPA ad alta fermentazione, dorata (${formatAbv(beers[2].abv)} vol), luppolata con Citra e Mosaic, dal finale amaro e persistente. Tutte in bottiglia da 330 ml.`
     },
     
     {
@@ -26,7 +26,7 @@ export default function Faq() {
     },
     {
       q: "Quali birre produce Hop Storm?",
-      a: `Hop Storm produce attualmente tre birre artigianali: Fresh Wave (Helles, ${formatAbv(beers[0].abv)}), Red Moon (Red Ale, ${formatAbv(beers[1].abv)}) ed Enjoy (IPA, ${formatAbv(beers[2].abv)}). Tutte disponibili in bottiglia da 330 ml.`
+      a: `Hop Storm produce attualmente tre birre artigianali: Fresh Wave (Helles, ${formatAbv(beers[0].abv)}), Red Moon (Bock, ${formatAbv(beers[1].abv)}) ed Enjoy (IPA, ${formatAbv(beers[2].abv)}). Tutte disponibili in bottiglia da 330 ml.`
     },
     {
       q: "Fornite birra artigianale a locali e ristoranti?",

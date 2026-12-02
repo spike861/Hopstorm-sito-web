@@ -148,11 +148,10 @@ export function parseProductDescription(
   let normalized = String(raw).replace(/\r\n/g, '\n').trim();
   if (!normalized) return [];
 
-  // Correzione copia: Red Moon è a bassa fermentazione
-  normalized = normalized.replace(
-    /Birra rossa ad alta fermentazione/gi,
-    'Birra rossa a bassa fermentazione'
-  );
+  // Correzione copia: Red Moon è una Bock a bassa fermentazione
+  normalized = normalized
+    .replace(/Birra rossa ad alta fermentazione/gi, 'Birra rossa a bassa fermentazione')
+    .replace(/\bRed\s+Ale\b/gi, 'Bock');
   normalized = normalized.replace(
     /Tre stili\.\s+Dodici bottiglie/gi,
     'Tre birre, ventiquattro bottiglie'
@@ -292,7 +291,7 @@ function normalizeProduct(raw: Partial<ShopProduct>): ShopProduct {
     ordine: Number.isFinite(Number(raw.ordine)) ? Number(raw.ordine) : 9999,
     categoria: String(raw.categoria || '').trim(),
     nome: String(raw.nome || '').trim(),
-    stile: String(raw.stile || '').trim(),
+    stile: String(raw.stile || '').replace(/\bRed\s+Ale\b/gi, 'Bock').trim(),
     abv: String(raw.abv || '').trim(),
     formato: String(raw.formato || '').trim(),
     prezzo: Number.isFinite(prezzo) ? prezzo : 0,
@@ -305,11 +304,13 @@ function normalizeProduct(raw: Partial<ShopProduct>): ShopProduct {
     foto3: String(raw.foto3 || '').trim(),
     descrizione_breve: String(raw.descrizione_breve || '')
       .replace(/Birra rossa ad alta fermentazione/gi, 'Birra rossa a bassa fermentazione')
+      .replace(/\bRed\s+Ale\b/gi, 'Bock')
       .replace(/Tre stili\.\s+Dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
       .replace(/Tre birre[.,]\s+dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
       .trim(),
     descrizione: String(raw.descrizione || '')
       .replace(/Birra rossa ad alta fermentazione/gi, 'Birra rossa a bassa fermentazione')
+      .replace(/\bRed\s+Ale\b/gi, 'Bock')
       .replace(/Tre stili\.\s+Dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
       .replace(/Tre birre[.,]\s+dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
       .trim(),

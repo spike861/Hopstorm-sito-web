@@ -100,9 +100,10 @@ export default function OurBeers() {
       const scenes = section.querySelectorAll('.beer-scene') as NodeListOf<HTMLElement>;
       scenes.forEach((s) => {
         s.setAttribute('data-in', 'true');
-        s.style.setProperty('--p', '0.5');
+        if (!s.classList.contains('rot-wrap')) {
+          s.style.setProperty('--p', '0.5');
+        }
       });
-      return;
     }
     
     // ENGINE A - ENTRANCE
@@ -113,7 +114,7 @@ export default function OurBeers() {
             entry.target.setAttribute('data-in', 'true');
             const idx = parseInt(entry.target.getAttribute('data-scene') || '0', 10);
             setActiveScene(idx);
-          } else {
+          } else if (!reduced) {
             entry.target.removeAttribute('data-in');
           }
         });
@@ -141,12 +142,15 @@ export default function OurBeers() {
       if (!isSectionInView) return;
       const scenesList = section.querySelectorAll('.beer-scene') as NodeListOf<HTMLElement>;
       if (scenesList.length > 0) {
-        const wh = window.innerHeight;
+        const wh = window.innerHeight || 1;
         for (let i = 0; i < scenesList.length; i++) {
           const el = scenesList[i];
+          const isScene0 = el.classList.contains('rot-wrap') || el.getAttribute('data-scene') === '0';
+          if (reduced && !isScene0) continue;
+
           const r = el.getBoundingClientRect();
           let targetP = 0;
-          if (el.classList.contains('rot-wrap') || el.getAttribute('data-scene') === '0') {
+          if (isScene0) {
             const scrollableDistance = r.height - wh;
             targetP = scrollableDistance > 0 ? Math.max(0, Math.min(1, -r.top / scrollableDistance)) : 0;
           } else {
@@ -154,11 +158,14 @@ export default function OurBeers() {
             targetP = Math.max(0, Math.min(1, targetP));
           }
           
-          let smooth = parseFloat(el.getAttribute('data-smooth-p') ?? targetP.toString());
-          smooth += (targetP - smooth) * 0.12;
-          el.setAttribute('data-smooth-p', smooth.toString());
-          
-          el.style.setProperty('--p', smooth.toFixed(4));
+          if (reduced) {
+            el.style.setProperty('--p', targetP.toFixed(4));
+          } else {
+            let smooth = parseFloat(el.getAttribute('data-smooth-p') ?? targetP.toString());
+            smooth += (targetP - smooth) * 0.12;
+            el.setAttribute('data-smooth-p', smooth.toString());
+            el.style.setProperty('--p', smooth.toFixed(4));
+          }
         }
       }
       rafId = requestAnimationFrame(tick);
@@ -224,11 +231,12 @@ export default function OurBeers() {
     /* Scene 0 - Apertura */
     .rot-wrap {
       position: relative;
-      height: 260vh;
+      height: 550vh;
+      --p: 0;
     }
     @media (max-width: 1023px) {
       .rot-wrap {
-        height: 190vh;
+        height: 450vh;
       }
     }
     .rot-stage {
@@ -239,14 +247,14 @@ export default function OurBeers() {
     }
 
     .s0-wave-char {
-      --start: calc(0.50 + var(--line-delay, 0) + var(--i) * 0.012);
-      --local: clamp(0, (var(--p) - var(--start)) / 0.10, 1);
+      --start: calc(0.01 + var(--line-delay, 0) + var(--i) * 0.006);
+      --local: clamp(0, (var(--p, 0) - var(--start)) / 0.045, 1);
       --inv-local: calc(1 - var(--local));
-      --ripple: calc(sin(calc(var(--p) * 1080deg + var(--i) * 45deg)) * 3px);
+      --ripple: calc(sin(calc(var(--p, 0) * 1080deg + var(--i) * 45deg)) * 3px);
 
-      transform: translateY(calc(var(--inv-local) * -54px + var(--local) * var(--ripple)));
+      transform: translateY(calc(var(--inv-local) * -36px + var(--local) * var(--ripple)));
       opacity: var(--local);
-      filter: blur(calc(var(--inv-local) * 10px));
+      filter: blur(calc(var(--inv-local) * 8px));
       will-change: transform, opacity, filter;
     }
 
@@ -623,17 +631,8 @@ export default function OurBeers() {
       }
     }
 
-    /* Full reduced-motion support */
+    /* Full reduced-motion support (preserve Scene 0 sticky bottle sequence with zero jarring motion) */
     @media (prefers-reduced-motion: reduce) {
-      .rot-wrap {
-        height: auto !important;
-        min-height: 100dvh !important;
-      }
-      .rot-stage {
-        position: relative !important;
-        height: auto !important;
-        min-height: 100dvh !important;
-      }
       .scene-wrap {
         min-height: 100dvh !important;
       }
@@ -642,7 +641,7 @@ export default function OurBeers() {
         height: auto !important;
         max-height: none !important;
       }
-      .beer-scene {
+      .beer-scene:not(.rot-wrap) {
         --p: 0.5 !important;
         --p-haze: 1 !important;
         --p-mat: 1 !important;
@@ -653,9 +652,14 @@ export default function OurBeers() {
         --p-dis: 0 !important;
         --b-opacity: 1 !important;
       }
+      .s0-wave-char {
+        transform: none !important;
+        filter: none !important;
+        opacity: var(--local) !important;
+        transition: opacity 150ms linear;
+      }
       .beer-scene *,
       .blur-edge-char,
-      .s0-wave-char,
       .anim-microlabel,
       .anim-bracket,
       .s-bottle-outer,
@@ -686,7 +690,6 @@ export default function OurBeers() {
         filter: none !important;
         clip-path: none !important;
       }
-      .s0-wave-char,
       .blur-edge-char,
       .s-single-name,
       .s-single-style-enter,
@@ -740,7 +743,6 @@ export default function OurBeers() {
             {/* Bottle (Order 1 on mobile, Order 1 on desktop) */}
             <div className="flex-1 flex justify-center md:justify-end order-1 md:order-1 mb-4 md:mb-0 md:pr-12 lg:pr-20">
               <div className="relative h-[54vh] md:h-[74vh] max-h-[700px]">
-                <div className="absolute inset-0 rounded-full s0-glow opacity-50 scale-100" style={{ backgroundColor: BEERS[2].color, filter: 'blur(40px)' }} />
                 <EnjoyRotator fallbackSrc={BEERS[2].image} alt={`Bottiglia da 330 ml di birra artigianale ${BEERS[2].name}, stile ${BEERS[2].style} del birrificio Hop Storm di Roma`} className="relative h-full w-auto object-contain s0-bottle" />
               </div>
             </div>
@@ -766,7 +768,7 @@ export default function OurBeers() {
                       <span
                         key={i}
                         className="s0-wave-char inline-block"
-                        style={{ '--i': i, '--line-delay': '0.06' } as React.CSSProperties}
+                        style={{ '--i': i, '--line-delay': '0.03' } as React.CSSProperties}
                       >
                         {char}
                       </span>

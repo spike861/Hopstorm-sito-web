@@ -65,7 +65,7 @@ export const beers: Beer[] = [
   {
     slug: 'red-moon',
     name: 'Red Moon',
-    style: 'Red Ale',
+    style: 'Bock',
     abv: 5.8,
     ibu: '20-28',
     servingTemp: '5-8°C',

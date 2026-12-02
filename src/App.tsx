@@ -6,7 +6,6 @@ import HopStormHero from './components/HopStormHero';
 import OurBeers from './components/OurBeers';
 import About from './components/About';
 import ForLocals from './components/ForLocals';
-import DoveTrovarci from './components/DoveTrovarci';
 import ForPrivate from './components/ForPrivate';
 import Contact from './components/Contact';
 import Faq from './components/Faq';
@@ -321,7 +320,6 @@ export default function App() {
                   <OurBeers />
                   <About />
                   <ForLocals />
-                  <DoveTrovarci />
                   <ForPrivate />
                   <Contact />
                   <Faq />

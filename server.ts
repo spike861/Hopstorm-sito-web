@@ -5,7 +5,6 @@ import path from 'path';
 import Stripe from 'stripe';
 import contactHandler from './api/contact';
 import productsHandler from './api/products';
-import partnerHandler from './api/partner';
 
 const app = express();
 const PORT = 3000;
@@ -91,10 +90,6 @@ function isSameOriginPost(req: express.Request): boolean {
 
 app.get('/api/products', async (req, res) => {
   await productsHandler(req, res);
-});
-
-app.get('/api/partner', async (req, res) => {
-  await partnerHandler(req, res);
 });
 
 app.post(

@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="flex flex-col items-start text-white">
           <HopStormLogo className="h-[90px] md:h-[112px] w-auto mb-6" />
           <p className="text-white/75 text-sm leading-relaxed max-w-sm">
-            Hop Storm è un birrificio artigianale indipendente a Roma. Produciamo Fresh Wave (Helles), Red Moon (Red Ale) ed Enjoy (IPA) in bottiglia da 330 ml, per privati e per locali.
+            Hop Storm è un birrificio artigianale indipendente a Roma. Produciamo Fresh Wave (Helles), Red Moon (Bock) ed Enjoy (IPA) in bottiglia da 330 ml, per privati e per locali.
           </p>
         </div>
 

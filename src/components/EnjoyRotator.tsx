@@ -22,13 +22,12 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
   const [useFallback, setUseFallback] = useState(false);
 
   useEffect(() => {
-    if (reduced) return;
     const isMobile = window.matchMedia("(max-width: 767px)").matches || (/iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes("Mac") && "ontouchend" in document));
-    const indices = isMobile ? Array.from({ length: Math.ceil(ROT_N / 3) }, (_, i) => i * 3) : Array.from({ length: ROT_N }, (_, i) => i);
+    const indices = Array.from({ length: ROT_N }, (_, i) => i);
     const N = indices.length;
 
     const w = window.innerWidth;
-    const loadWidth = isMobile ? 800 : (w <= 960 ? 800 : w <= 1280 ? 960 : 1200);
+    const loadWidth = isMobile ? 540 : (w <= 960 ? 800 : w <= 1280 ? 960 : 1200);
 
     const rotUrl = (i: number, width: number) => {
       const originalIndex = indices[i];
@@ -55,13 +54,15 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
     let io: IntersectionObserver | null = null;
     let ro: ResizeObserver | null = null;
     let initialized = false;
-    let destroyed = false;
+    let inView = false;
+    let unmounted = false;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
     function setupFallback() {
       if (isFallback) return;
       isFallback = true;
       setUseFallback(true);
-      destroyCanvas();
+      unmountCanvas();
     }
 
     function initCanvas() {
@@ -77,9 +78,19 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
       return true;
     }
 
-    function destroyCanvas() {
-      destroyed = true;
+    function pauseRotator() {
+      inView = false;
+      progressiveRunning = false;
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
       cancelAnimationFrame(rAF);
+    }
+
+    function unmountCanvas() {
+      unmounted = true;
+      pauseRotator();
       if (canvas) {
         canvas.width = 0;
         canvas.height = 0;
@@ -91,44 +102,52 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
     }
 
     function loadFrameAsync(i: number, highPriority = false, onDone?: () => void) {
-      if (destroyed || i < 0 || i >= N || frames[i] || isFallback) {
+      if (unmounted || i < 0 || i >= N || frames[i] || isFallback) {
         onDone?.();
         return;
       }
       const img = new Image();
       img.decoding = "async";
+      img.crossOrigin = "anonymous";
       if (highPriority) {
         (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "high";
       }
       img.onload = () => {
-        if (!isFallback && !destroyed) {
+        if (!isFallback && !unmounted) {
           frames[i] = img;
           if (canvas && (!canvas.style.aspectRatio || canvas.width === 0)) resize();
         }
         onDone?.();
       };
       img.onerror = () => {
+        if (frames[i] === img) frames[i] = null;
         onDone?.();
       };
       img.src = rotUrl(i, loadWidth);
       frames[i] = img;
     }
 
-    let progressiveStarted = false;
+    let progressiveRunning = false;
     function startProgressiveRotationFrames() {
-      if (progressiveStarted || destroyed || isFallback) return;
-      progressiveStarted = true;
+      if (progressiveRunning || unmounted || !inView || isFallback) return;
       const queue: number[] = [];
-      for (let i = 1; i < N; i++) queue.push(i);
+      for (let i = 1; i < N; i++) {
+        if (!frames[i]) queue.push(i);
+      }
+      if (queue.length === 0) return;
 
+      progressiveRunning = true;
       const pump = (batchSize: number) => {
-        if (destroyed || isFallback || queue.length === 0) return;
+        if (unmounted || !inView || isFallback || queue.length === 0) {
+          progressiveRunning = false;
+          return;
+        }
         const batch = queue.splice(0, batchSize);
         let done = 0;
         for (const idx of batch) {
           loadFrameAsync(idx, false, () => {
             done += 1;
-            if (done === batch.length && !destroyed && !isFallback) {
+            if (done === batch.length && !unmounted && inView && !isFallback) {
               requestAnimationFrame(() => pump(isMobile ? 2 : 4));
             }
           });
@@ -144,7 +163,7 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
 
     function resize() {
       if (isFallback || !canvas || !ctx) return;
-      const img = nearestLoaded(Math.round(smooth) % N);
+      const img = nearestLoaded(Math.max(0, Math.min(N - 1, Math.round(smooth))));
       let nWidth = 1755;
       let nHeight = 3120;
       if (img && img.complete && img.naturalWidth > 0) {
@@ -153,7 +172,7 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
       }
 
       canvas.style.aspectRatio = `${nWidth} / ${nHeight}`;
-      const dpr = isMobile ? 1 : Math.min(2, window.devicePixelRatio || 1);
+      const dpr = isMobile ? Math.min(2, window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1);
       const cw = canvas.clientWidth || (canvas.clientHeight ? canvas.clientHeight * (nWidth / nHeight) : 300);
       const ch = canvas.clientHeight || (cw ? cw * (nHeight / nWidth) : 600);
 
@@ -166,51 +185,48 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
     }
 
     function nearestLoaded(i: number) {
-      if (i < 0) i += N;
-      if (frames[i] && frames[i]!.complete && frames[i]!.naturalWidth > 0) return frames[i];
+      const clamped = Math.max(0, Math.min(N - 1, i));
+      if (frames[clamped] && frames[clamped]!.complete && frames[clamped]!.naturalWidth > 0) return frames[clamped];
       for (let d = 1; d < N; d++) {
-        const prev = (i - d + N) % N;
-        if (frames[prev] && frames[prev]!.complete && frames[prev]!.naturalWidth > 0) return frames[prev];
-        const next = (i + d) % N;
-        if (frames[next] && frames[next]!.complete && frames[next]!.naturalWidth > 0) return frames[next];
+        if (clamped - d >= 0 && frames[clamped - d] && frames[clamped - d]!.complete && frames[clamped - d]!.naturalWidth > 0) return frames[clamped - d];
+        if (clamped + d < N && frames[clamped + d] && frames[clamped + d]!.complete && frames[clamped + d]!.naturalWidth > 0) return frames[clamped + d];
       }
       return null;
     }
 
     function tick(now: number) {
-      if (isFallback || destroyed || !canvas || !ctx) return;
+      if (isFallback || unmounted || !inView || !canvas || !ctx) return;
       const dt = Math.min(64, now - lastTime);
       lastTime = now;
 
-      const sceneEl = canvas.closest('.beer-scene') as HTMLElement;
+      const sceneEl = canvas.closest('.beer-scene') as HTMLElement | null;
       let p = 0;
       if (sceneEl) {
-        const pStr = sceneEl.style.getPropertyValue('--p');
-        if (pStr) {
-          p = parseFloat(pStr);
+        const r = sceneEl.getBoundingClientRect();
+        const wh = window.innerHeight || 1;
+        const scrollable = r.height - wh;
+        if (scrollable > 20) {
+          p = Math.max(0, Math.min(1, -r.top / scrollable));
         } else {
-          const r = sceneEl.getBoundingClientRect();
-          const wh = window.innerHeight;
-          p = 1 - (r.top + r.height) / (wh + r.height);
-          p = Math.max(0, Math.min(1, p));
+          p = Math.max(0, Math.min(1, 1 - (r.top + r.height) / (wh + r.height)));
         }
       }
 
-      const target = ((p * CONFIG.TURNS * N) + CONFIG.OFFSET) % N;
-      smooth = smooth % N;
-      if (smooth < 0) smooth += N;
-      const diff = target - smooth;
-      if (diff > N / 2) smooth += N;
-      else if (diff < -N / 2) smooth -= N;
-      smooth += (target - smooth) * (1 - Math.pow(1 - 0.14, dt * 60 / 1000));
+      // Phase 1 (p <= 0.16): hold initial bottle frame while "BIRRA ARTIGIANALE" reveals on first scroll
+      // Phase 2 (0.16 < p < 0.94): advance sequentially from frame 0 through N - 1
+      // Phase 3 (p >= 0.94): hold final frame cleanly until sticky container releases
+      const ROT_START = 0.16;
+      const ROT_END = 0.94;
+      const rotP = Math.max(0, Math.min(1, (p - ROT_START) / (ROT_END - ROT_START)));
 
-      let drawIdx = Math.round(smooth) % N;
-      if (drawIdx < 0) drawIdx += N;
+      const target = Math.max(0, Math.min(N - 1, rotP * (N - 1) * CONFIG.TURNS + CONFIG.OFFSET));
+      const lerp = reduced ? 0.35 : (1 - Math.pow(1 - 0.14, dt * 60 / 1000));
+      smooth += (target - smooth) * lerp;
 
-      if (progressiveStarted) {
-        if (!frames[drawIdx]) {
-          loadFrameAsync(drawIdx);
-        }
+      const drawIdx = Math.max(0, Math.min(N - 1, Math.round(smooth)));
+
+      if (!frames[drawIdx]) {
+        loadFrameAsync(drawIdx);
       }
 
       if (drawIdx !== lastDrawn || canvas.width === 0 || canvas.height === 0) {
@@ -238,47 +254,46 @@ export default function EnjoyRotator({ className, style, fallbackSrc, alt }: { c
 
     io = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && entries[0].intersectionRatio > 0) {
-        if (isFallback) return;
-        destroyed = false;
+        if (isFallback || unmounted) return;
+        inView = true;
         if (!initialized) {
           if (!initCanvas()) return;
           initialized = true;
-          setTimeout(() => {
-            if (lastDrawn === -1 && initialized && !destroyed) {
+          fallbackTimer = setTimeout(() => {
+            if (lastDrawn === -1 && initialized && !unmounted && inView) {
               setupFallback();
             }
-          }, 3000);
+          }, 4000);
         }
         lastDrawn = -1;
         resize();
         lastTime = performance.now();
         cancelAnimationFrame(rAF);
         rAF = requestAnimationFrame(tick);
-        // Load only the first frame first, then stream remaining frames progressively after it renders
-        loadFrameAsync(0, false, () => {
-          if (!destroyed && !isFallback) {
+        // Load first frame immediately with high priority, then stream remaining frames cleanly
+        loadFrameAsync(0, true, () => {
+          if (!unmounted && inView && !isFallback) {
             requestAnimationFrame(() => startProgressiveRotationFrames());
           }
         });
       } else {
-        destroyCanvas();
-        initialized = false;
-        progressiveStarted = false;
+        pauseRotator();
       }
-    }, { rootMargin: "0px", threshold: 0.01 });
+    }, { rootMargin: "35% 0px", threshold: 0 });
 
-    io.observe(canvas);
+    io.observe(container);
     ro = new ResizeObserver(resize);
+    ro.observe(container);
     ro.observe(canvas);
 
     return () => {
       if (io) io.disconnect();
       if (ro) ro.disconnect();
-      destroyCanvas();
+      unmountCanvas();
     };
   }, [useFallback, reduced]);
 
-  if (reduced || useFallback) {
+  if (useFallback) {
     return (
       <img
         loading="lazy"

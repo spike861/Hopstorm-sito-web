@@ -102,6 +102,7 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
           /Birra rossa ad alta fermentazione/gi,
           'Birra rossa a bassa fermentazione, un equilibrio perfetto tra malto e luppolo. Morbida e avvolgente, con un profilo maltato elegante e una chiusura equilibrata.'
         )
+        .replace(/\bRed\s+Ale\b/gi, 'Bock')
         .replace(/Tre stili\.\s+Dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
         .replace(/Tre birre[.,]\s+dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie');
       if (String(p.id) === '1007' || /24\s*bottiglie/i.test(String(p.nome || ''))) {
@@ -112,9 +113,11 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
       }
       return {
         ...p,
+        stile: String(p.stile || '').replace(/\bRed\s+Ale\b/gi, 'Bock'),
         descrizione: desc,
         descrizione_breve: String(p.descrizione_breve || '')
           .replace(/Birra rossa ad alta fermentazione/gi, 'Birra rossa a bassa fermentazione')
+          .replace(/\bRed\s+Ale\b/gi, 'Bock')
           .replace(/Tre stili\.\s+Dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie')
           .replace(/Tre birre[.,]\s+dodici bottiglie/gi, 'Tre birre, ventiquattro bottiglie'),
       };
