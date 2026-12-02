@@ -5,6 +5,7 @@ import path from 'path';
 import Stripe from 'stripe';
 import contactHandler from './api/contact';
 import productsHandler from './api/products';
+import stripeWebhookHandler from './api/stripe-webhook';
 
 const app = express();
 const PORT = 3000;
@@ -98,6 +99,14 @@ app.post(
   express.urlencoded({ extended: false, limit: '32kb' }),
   async (req, res) => {
     await contactHandler(req, res);
+  }
+);
+
+app.all(
+  '/api/stripe-webhook',
+  express.raw({ type: 'application/json', limit: '256kb' }),
+  async (req, res) => {
+    await stripeWebhookHandler(req, res);
   }
 );
 

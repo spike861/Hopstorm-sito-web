@@ -18,10 +18,11 @@ Configured in **Vercel Dashboard → Project → Settings → Environment Variab
 | `CONTACT_FROM` | Server-only (`api/contact.ts`) | Verified sender address in Resend (e.g. `Hop Storm <noreply@hopstorm.it>`). |
 | `TURNSTILE_SECRET_KEY` | Server-only (`api/contact.ts`) | Validates Cloudflare Turnstile anti-spam tokens server-side. |
 | `VITE_TURNSTILE_SITE_KEY` | Public client (`src/components/`) | Public Cloudflare Turnstile widget sitekey embedded in frontend forms. |
-| `STRIPE_SECRET_KEY` | Server-only (`server.ts`) | Stripe secret key (`sk_live_...` / `sk_test_...`) reserved for server-side Stripe SDK endpoints. |
+| `STRIPE_SECRET_KEY` | Server-only (`server.ts`, `api/stripe-webhook.ts`) | Stripe secret key (`sk_live_...` / `sk_test_...`) reserved for server-side Stripe SDK endpoints. |
+| `STRIPE_WEBHOOK_SECRET` | Server-only (`api/stripe-webhook.ts`) | Stripe webhook signing secret (`whsec_...`) verifying `POST /api/stripe-webhook` events from Stripe before recording orders in Google Sheets. |
 | `VITE_STRIPE_PUBLISHABLE_KEY` | Public client (`src/`) | Public Stripe publishable key (`pk_live_...` / `pk_test_...`). |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` *(or `KV_REST_API_URL` / `KV_REST_API_TOKEN`)* | Server-only (`api/contact.ts`) | Distributed per-IP sliding-window rate limiter protecting `/api/contact`. |
-| `SHOP_API_URL` | Server-only (`api/products.ts`, `prerender.js`) | Optional server override pointing to the deployed Google Apps Script `/exec` URL. |
+| `SHOP_API_URL` | Server-only (`api/products.ts`, `api/stripe-webhook.ts`, `prerender.js`) | Optional server override pointing to the deployed Google Apps Script `/exec` URL. |
 
 ### B. Google Apps Script — Script Properties (Shop Checkout & Orders Backend)
 Configured in **script.google.com → Hop Storm Shop Project → Project Settings (⚙) → Script Properties**:
@@ -29,10 +30,9 @@ Configured in **script.google.com → Hop Storm Shop Project → Project Setting
 | Property | Purpose |
 |---|---|
 | `STRIPE_SECRET_KEY` | Live Stripe secret key (`sk_live_...`) used by `doPost` (`action=checkout`) to create Stripe Checkout Sessions and by `doGet` (`action=verify`) to verify completed payments. |
-| `STRIPE_WEBHOOK_SECRET` *(if enabled)* | Signing secret (`whsec_...`) for verifying incoming Stripe webhook signatures. |
 | `OWNER_EMAIL` / `Impostazioni!email_titolare` | Owner notification email for new paid orders recorded in the `"Ordini"` Google Sheet tab. |
 
-> **Important:** Shop checkout (`POST ?action=checkout`) and session verification (`GET ?action=verify`) run against the Google Apps Script backend, while Vercel hosts `/api/products` and `/api/contact`. Keeping both Vercel env vars and Apps Script Script Properties in sync ensures consistent behavior across all endpoints.
+> **Important:** Shop checkout (`POST ?action=checkout`) and session verification (`GET ?action=verify`) run against the Google Apps Script backend, while Vercel hosts `/api/products`, `/api/contact`, and `/api/stripe-webhook` (which forwards verified `checkout.session.completed` / `checkout.session.async_payment_succeeded` events to `action=verify`, following Apps Script's `302` redirect cleanly). Keeping both Vercel env vars and Apps Script Script Properties in sync ensures consistent behavior across all endpoints.
 
 ### C. GitHub Actions Repository Secrets
 Configured in **GitHub Repository → Settings → Secrets and variables → Actions**:
