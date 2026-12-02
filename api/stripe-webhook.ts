@@ -1,4 +1,3 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import Stripe from 'stripe';
 
 const DEFAULT_SHOP_API_URL =
@@ -7,100 +6,6 @@ const DEFAULT_SHOP_API_URL =
 const MAX_BODY_BYTES = 256 * 1024;
 const UPSTREAM_TIMEOUT_MS = 12_000;
 const SESSION_ID_REGEX = /^[A-Za-z0-9_-]{8,200}$/;
-
-// Prevent Vercel's automatic JSON body parsing so Stripe signature verification sees raw bytes
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
-
-interface ServerlessRequest extends IncomingMessage {
-  body?: unknown;
-  method?: string;
-}
-
-interface ServerlessResponse extends ServerResponse {
-  status?: (code: number) => ServerlessResponse;
-  json?: (data: unknown) => void;
-}
-
-let cachedStripeKey = '';
-let cachedStripeClient: Stripe | null = null;
-
-function getStripeClient(): { stripe: Stripe; secretKey: string } | null {
-  const secretKey = process.env.STRIPE_SECRET_KEY?.trim() || '';
-  if (!secretKey) return null;
-  if (!cachedStripeClient || cachedStripeKey !== secretKey) {
-    cachedStripeKey = secretKey;
-    cachedStripeClient = new Stripe(secretKey, {
-      apiVersion: '2026-03-25.dahlia' as Stripe.LatestApiVersion,
-    });
-  }
-  return { stripe: cachedStripeClient, secretKey };
-}
-
-function getHeader(req: IncomingMessage, name: string): string {
-  const value = req.headers[name.toLowerCase()];
-  if (Array.isArray(value)) return value[0] || '';
-  return value || '';
-}
-
-function sendJson(res: ServerlessResponse, statusCode: number, payload: unknown): void {
-  res.statusCode = statusCode;
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  if (typeof res.json === 'function') {
-    res.json(payload);
-    return;
-  }
-  res.end(JSON.stringify(payload));
-}
-
-async function readRawBody(req: ServerlessRequest): Promise<Buffer> {
-  if (Buffer.isBuffer(req.body)) {
-    if (req.body.length > MAX_BODY_BYTES) {
-      throw new Error('PAYLOAD_TOO_LARGE');
-    }
-    return req.body;
-  }
-
-  if (typeof req.body === 'string') {
-    const buf = Buffer.from(req.body, 'utf8');
-    if (buf.length > MAX_BODY_BYTES) {
-      throw new Error('PAYLOAD_TOO_LARGE');
-    }
-    return buf;
-  }
-
-  if (req.body !== undefined && req.body !== null) {
-    throw new Error('PARSED_BODY_UNSUPPORTED');
-  }
-
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    let totalBytes = 0;
-
-    req.on('data', (chunk: Buffer | string) => {
-      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-      totalBytes += buf.length;
-      if (totalBytes > MAX_BODY_BYTES) {
-        reject(new Error('PAYLOAD_TOO_LARGE'));
-        req.destroy();
-        return;
-      }
-      chunks.push(buf);
-    });
-
-    req.on('end', () => {
-      resolve(Buffer.concat(chunks));
-    });
-
-    req.on('error', (err) => {
-      reject(err);
-    });
-  });
-}
 
 function getValidatedAppsScriptBaseUrl(): string | null {
   const candidate = (process.env.SHOP_API_URL || DEFAULT_SHOP_API_URL).trim();
@@ -139,7 +44,7 @@ async function verifyAndRecordOrderInSheet(
   const timeoutId = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
 
   try {
-    // Node fetch follows Google Apps Script's 302 redirect automatically
+    // Node/server fetch follows Google Apps Script's 302 redirect automatically
     const upstreamRes = await fetch(verifyUrl, {
       method: 'GET',
       redirect: 'follow',
@@ -179,71 +84,47 @@ async function verifyAndRecordOrderInSheet(
   }
 }
 
-export default async function handler(req: ServerlessRequest, res: ServerlessResponse): Promise<void> {
-  if ((req.method || '').toUpperCase() !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    sendJson(res, 405, { ok: false, error: 'Method not allowed' });
-    return;
-  }
-
-  const stripeBundle = getStripeClient();
+export async function handleStripeWebhookRaw(
+  rawBody: string | Buffer,
+  signatureHeader: string
+): Promise<{ status: number; body: Record<string, unknown> }> {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || '';
-  if (!stripeBundle || !webhookSecret) {
-    console.error('Stripe webhook misconfigured: missing STRIPE_SECRET_KEY or STRIPE_WEBHOOK_SECRET');
-    sendJson(res, 500, { ok: false, error: 'Stripe webhook not configured' });
-    return;
+  if (!webhookSecret) {
+    console.error('Stripe webhook misconfigured: missing STRIPE_WEBHOOK_SECRET');
+    return { status: 500, body: { ok: false, error: 'Stripe webhook not configured' } };
   }
 
   const appsScriptBaseUrl = getValidatedAppsScriptBaseUrl();
   if (!appsScriptBaseUrl) {
     console.error('Stripe webhook misconfigured: invalid SHOP_API_URL');
-    sendJson(res, 500, { ok: false, error: 'Shop upstream not configured' });
-    return;
+    return { status: 500, body: { ok: false, error: 'Shop upstream not configured' } };
   }
 
-  const signature = getHeader(req, 'stripe-signature').trim();
+  const signature = signatureHeader.trim();
   if (!signature) {
-    sendJson(res, 400, { ok: false, error: 'Missing Stripe-Signature header' });
-    return;
-  }
-
-  let rawBody: Buffer;
-  try {
-    rawBody = await readRawBody(req);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : '';
-    if (msg === 'PAYLOAD_TOO_LARGE') {
-      sendJson(res, 413, { ok: false, error: 'Webhook payload too large' });
-      return;
-    }
-    console.error('Stripe webhook raw body read failure:', msg || 'unknown');
-    sendJson(res, 500, { ok: false, error: 'Unable to read raw webhook payload' });
-    return;
+    return { status: 400, body: { ok: false, error: 'Missing Stripe-Signature header' } };
   }
 
   let event: Stripe.Event;
   try {
-    event = stripeBundle.stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+    event = Stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Invalid signature';
     console.error('Stripe webhook signature verification failed:', msg);
-    sendJson(res, 400, { ok: false, error: 'Invalid webhook signature' });
-    return;
+    return { status: 400, body: { ok: false, error: 'Invalid webhook signature' } };
   }
 
   if (
     event.type !== 'checkout.session.completed' &&
     event.type !== 'checkout.session.async_payment_succeeded'
   ) {
-    sendJson(res, 200, { ok: true, received: true, ignored: event.type });
-    return;
+    return { status: 200, body: { ok: true, received: true, ignored: event.type } };
   }
 
   const session = event.data.object as Stripe.Checkout.Session;
   const sessionId = typeof session?.id === 'string' ? session.id.trim() : '';
   if (!SESSION_ID_REGEX.test(sessionId)) {
-    sendJson(res, 400, { ok: false, error: 'Invalid checkout session ID' });
-    return;
+    return { status: 400, body: { ok: false, error: 'Invalid checkout session ID' } };
   }
 
   // Wait for checkout.session.async_payment_succeeded on delayed payment methods (e.g. SEPA)
@@ -252,32 +133,34 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
     session.payment_status !== 'paid' &&
     session.payment_status !== 'no_payment_required'
   ) {
-    sendJson(res, 200, { ok: true, received: true, skipped: 'payment_pending' });
-    return;
+    return { status: 200, body: { ok: true, received: true, skipped: 'payment_pending' } };
   }
 
   const verifyResult = await verifyAndRecordOrderInSheet(appsScriptBaseUrl, sessionId);
 
   if (verifyResult.ok && verifyResult.paid) {
-    sendJson(res, 200, {
-      ok: true,
-      received: true,
-      recorded: true,
-      orderId: verifyResult.orderId || null,
-    });
-    return;
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        received: true,
+        recorded: true,
+        orderId: verifyResult.orderId || null,
+      },
+    };
   }
 
-  // Avoid failing synthetic Stripe Dashboard test pings when the server uses live keys
+  // Avoid failing synthetic Stripe Dashboard test pings when the Apps Script backend is in live mode
+  const stripeKey = process.env.STRIPE_SECRET_KEY?.trim() || '';
+  const isLiveBackend = !stripeKey || stripeKey.startsWith('sk_live_');
   if (
     !event.livemode &&
     sessionId.startsWith('cs_test_') &&
-    stripeBundle.secretKey.startsWith('sk_live_') &&
+    isLiveBackend &&
     verifyResult.status === 200
   ) {
     console.warn('Skipped test-mode webhook session against live Apps Script backend:', sessionId);
-    sendJson(res, 200, { ok: true, received: true, skipped: 'test_event_in_live_mode' });
-    return;
+    return { status: 200, body: { ok: true, received: true, skipped: 'test_event_in_live_mode' } };
   }
 
   console.error(
@@ -285,5 +168,47 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
     verifyResult.error || `status=${verifyResult.status}`
   );
   // Return 502 so Stripe retries delivery automatically
-  sendJson(res, 502, { ok: false, error: 'Failed to record order in Google Sheet' });
+  return { status: 502, body: { ok: false, error: 'Failed to record order in Google Sheet' } };
+}
+
+function jsonResponse(payload: Record<string, unknown>, status: number, extraHeaders?: Record<string, string>): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...extraHeaders,
+    },
+  });
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const contentLength = Number(request.headers.get('content-length') || '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: 'Webhook payload too large' }, 413);
+  }
+
+  const signature = request.headers.get('stripe-signature') || '';
+  if (!signature.trim()) {
+    return jsonResponse({ ok: false, error: 'Missing Stripe-Signature header' }, 400);
+  }
+
+  let rawBytes: ArrayBuffer;
+  try {
+    rawBytes = await request.arrayBuffer();
+  } catch {
+    return jsonResponse({ ok: false, error: 'Unable to read raw webhook payload' }, 400);
+  }
+
+  if (rawBytes.byteLength > MAX_BODY_BYTES) {
+    return jsonResponse({ ok: false, error: 'Webhook payload too large' }, 413);
+  }
+
+  const rawBody = new TextDecoder('utf-8').decode(rawBytes);
+  const result = await handleStripeWebhookRaw(rawBody, signature);
+  return jsonResponse(result.body, result.status);
+}
+
+export function GET(): Response {
+  return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, { Allow: 'POST' });
 }

@@ -5,7 +5,7 @@ import path from 'path';
 import Stripe from 'stripe';
 import contactHandler from './api/contact';
 import productsHandler from './api/products';
-import stripeWebhookHandler from './api/stripe-webhook';
+import { handleStripeWebhookRaw } from './api/stripe-webhook';
 
 const app = express();
 const PORT = 3000;
@@ -106,7 +106,19 @@ app.all(
   '/api/stripe-webhook',
   express.raw({ type: 'application/json', limit: '256kb' }),
   async (req, res) => {
-    await stripeWebhookHandler(req, res);
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(405).json({ ok: false, error: 'Method not allowed' });
+    }
+    const rawBody = Buffer.isBuffer(req.body)
+      ? req.body
+      : typeof req.body === 'string'
+        ? req.body
+        : '';
+    const result = await handleStripeWebhookRaw(rawBody, req.get('stripe-signature') || '');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(result.status).json(result.body);
   }
 );
 
